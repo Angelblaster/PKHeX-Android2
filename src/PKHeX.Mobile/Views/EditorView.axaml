@@ -1,0 +1,610 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             xmlns:sys="using:System"
+             x:Class="PKHeX.Mobile.Views.EditorView"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.field">
+      <Setter Property="Spacing" Value="0" />
+    </Style>
+    <Style Selector="Grid.cardHead">
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="Grid.cardHead > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.statHead">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink3}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.mark">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="18" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel DataContext="{Binding Editor}" x:DataType="vm:EditorViewModel">
+    <!-- ───── 머리글: 그림 · 이름 · 적법성 ───── -->
+    <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+        <Panel Width="86" Height="76">
+          <Border Background="{DynamicResource Surface2}" CornerRadius="20" />
+          <Image Source="{Binding Sprite}" Margin="6" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <Image Source="{Binding BallSprite}" Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" />
+          <Image Source="{Binding ItemSprite}" Width="22" Height="22" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" />
+          <c:LineIcon Data="{StaticResource IconStar}" IsFilled="True" Foreground="{DynamicResource Gold}" Width="16" Height="16"
+                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" IsVisible="{Binding IsShiny}" />
+        </Panel>
+        <StackPanel Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="{Binding Title}" Classes="h3" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding FormatInfo}" Classes="caption" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+          <WrapPanel Orientation="Horizontal">
+            <Border Classes="badge good" Margin="0,0,5,4" IsVisible="{Binding ShowLegalBadge}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <c:LineIcon Data="{StaticResource IconShield}" />
+                <TextBlock Text="적법" />
+              </StackPanel>
+            </Border>
+            <Border Classes="badge bad" Margin="0,0,5,4" IsVisible="{Binding IsIllegal}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <c:LineIcon Data="{StaticResource IconAlert}" />
+                <TextBlock Text="부적법" />
+              </StackPanel>
+            </Border>
+            <Border Classes="badge accent" Margin="0,0,5,4" IsVisible="{Binding IsModified}">
+              <TextBlock Text="수정됨" />
+            </Border>
+            <Border Classes="badge" Margin="0,0,5,4">
+              <TextBlock Text="{Binding Main.Box.OriginLabel}" />
+            </Border>
+          </WrapPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding Main.Box.HasOrigin}">
+          <Button Classes="icon" Width="36" Height="36" MinHeight="36" Background="{DynamicResource Surface2}" Command="{Binding Main.Box.StepCommand}" ToolTip.Tip="이전 포켓몬">
+            <Button.CommandParameter><sys:Int32>-1</sys:Int32></Button.CommandParameter>
+            <c:LineIcon Data="{StaticResource IconChevronLeft}" />
+          </Button>
+          <Button Classes="icon" Width="36" Height="36" MinHeight="36" Background="{DynamicResource Surface2}" Command="{Binding Main.Box.StepCommand}" ToolTip.Tip="다음 포켓몬">
+            <Button.CommandParameter><sys:Int32>1</sys:Int32></Button.CommandParameter>
+            <c:LineIcon Data="{StaticResource IconChevronRight}" />
+          </Button>
+        </StackPanel>
+        <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,10,0,0" />
+      </Grid>
+    </Border>
+
+    <!-- ───── 좁은 화면: 묶음 고르기 ───── -->
+    <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                  IsVisible="{Binding IsPaged}" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <RadioButton Classes="chip" GroupName="editorSection" Content="기본" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=0}" />
+        <RadioButton Classes="chip" GroupName="editorSection" Content="능력치" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=1}" />
+        <RadioButton Classes="chip" GroupName="editorSection" Content="기술" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=2}" />
+        <RadioButton Classes="chip" GroupName="editorSection" Content="만남" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=3}" />
+        <RadioButton Classes="chip" GroupName="editorSection" Content="기타" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=4}" />
+        <RadioButton Classes="chip" GroupName="editorSection" IsChecked="{Binding Section, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=5}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource Bad}" IsVisible="{Binding IsIllegal}" />
+            <TextBlock Text="적법성" />
+          </StackPanel>
+        </RadioButton>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ───── 아래 실행 막대 ───── -->
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,8,*,6,Auto" Margin="0,8,0,0">
+      <Button Classes="accent" Command="{Binding LegalizeCommand}" IsEnabled="{Binding HasEntity}" HorizontalAlignment="Stretch" ToolTip.Tip="ALM 으로 적법하게 고치기">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:LineIcon Data="{StaticResource IconWand}" />
+          <TextBlock Text="적법화" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Classes="primary" Command="{Binding Main.Box.WriteEditorCommand}" IsVisible="{Binding Main.Box.HasOrigin}" HorizontalAlignment="Stretch">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:LineIcon Data="{StaticResource IconCheck}" />
+          <TextBlock Text="칸에 저장" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Classes="primary" Command="{Binding Main.Box.InsertEditorCommand}" IsVisible="{Binding !Main.Box.HasOrigin}" HorizontalAlignment="Stretch">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:LineIcon Data="{StaticResource IconPlus}" />
+          <TextBlock Text="빈 칸에 넣기" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="4" Classes="icon" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" ToolTip.Tip="더 보기">
+        <c:LineIcon Data="{StaticResource IconMore}" />
+        <Button.Flyout>
+          <MenuFlyout Placement="TopEdgeAlignedRight">
+            <MenuItem Header="쇼다운 세트 복사" Command="{Binding CopyShowdownCommand}" />
+            <MenuItem Header="pk 파일로 내보내기" Command="{Binding Main.ExportEntityCommand}" />
+            <MenuItem Header="빈 칸에 넣기 (새 칸)" Command="{Binding Main.Box.InsertEditorCommand}" />
+            <MenuItem Header="적법한 리본 모두 달기" Command="{Binding SetAllRibbonsCommand}" />
+            <MenuItem Header="리본 모두 떼기" Command="{Binding RemoveRibbonsCommand}" />
+            <MenuItem Header="편집기 비우기" Command="{Binding ResetCommand}" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+
+    <!-- ───── 카드들 ───── -->
+    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto">
+      <c:MasonryPanel x:Name="Cards" MinColumnWidth="330" MaxColumns="3" Spacing="12" Margin="0,0,0,4">
+
+        <!-- 기본 정보 -->
+        <Border Classes="card" IsVisible="{Binding ShowBasics}">
+          <StackPanel>
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconEdit}" /></Border>
+              <TextBlock Grid.Column="1" Text="기본 정보" Classes="h3" Margin="10,0" />
+            </Grid>
+            <c:FormGrid MinItemWidth="128" MaxColumns="3">
+              <StackPanel>
+                <TextBlock Text="포켓몬" Classes="label" />
+                <c:PickerField Title="포켓몬 고르기" ItemsSource="{Binding SpeciesList}" SelectedItem="{Binding Species}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="레벨" Classes="label" />
+                <c:NumberBox Value="{Binding Level}" Minimum="1" Maximum="100" />
+              </StackPanel>
+              <StackPanel c:FormGrid.Full="True">
+                <TextBlock Text="닉네임" Classes="label" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding Nickname}" />
+                  <CheckBox Grid.Column="1" Content="별명" IsChecked="{Binding IsNicknamed}" Margin="10,0,0,0" />
+                </Grid>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasNature}">
+                <TextBlock Text="성격" Classes="label" />
+                <c:PickerField Title="성격" ItemsSource="{Binding NatureList}" SelectedItem="{Binding Nature}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasStatNature}">
+                <TextBlock Text="민트 (능력 보정)" Classes="label" />
+                <c:PickerField Title="민트 성격" ItemsSource="{Binding NatureList}" SelectedItem="{Binding StatNature}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasAbility}">
+                <TextBlock Text="특성" Classes="label" />
+                <c:PickerField Title="특성" ItemsSource="{Binding AbilityList}" UseIndex="True" SelectedIndex="{Binding AbilityIndex}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasHeldItem}">
+                <TextBlock Text="지닌 물건" Classes="label" />
+                <c:PickerField Title="지닌 물건" ItemsSource="{Binding ItemList}" SelectedItem="{Binding HeldItem}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasForms}">
+                <TextBlock Text="폼" Classes="label" />
+                <c:PickerField Title="폼" ItemsSource="{Binding FormList}" UseIndex="True" SelectedIndex="{Binding Form}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasFormArgument}">
+                <TextBlock Text="폼 인수" Classes="label" />
+                <c:NumberBox Value="{Binding FormArgument}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasBall}">
+                <TextBlock Text="볼" Classes="label" />
+                <c:PickerField Title="볼" ItemsSource="{Binding BallList}" SelectedItem="{Binding Ball}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasFriendship}">
+                <TextBlock Text="친밀도" Classes="label" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <c:NumberBox Value="{Binding Friendship}" Maximum="255" />
+                  <Button Grid.Column="1" Classes="small tonal" Content="MAX" Command="{Binding MaxFriendshipCommand}" Margin="6,0,0,0" MinHeight="42" />
+                </Grid>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="언어" Classes="label" />
+                <c:PickerField Title="언어" ItemsSource="{Binding LanguageList}" SelectedItem="{Binding Language}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasTeraType}">
+                <TextBlock Text="테라스탈 타입" Classes="label" />
+                <c:PickerField Title="테라스탈 타입" ItemsSource="{Binding TeraTypeList}" SelectedItem="{Binding TeraType}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasGender}">
+                <TextBlock Text="성별" Classes="label" />
+                <Border Classes="seg" IsEnabled="{Binding CanChangeGender}">
+                  <Grid ColumnDefinitions="*,*,*">
+                    <RadioButton Classes="seg" GroupName="gender" IsChecked="{Binding IsMale}" ToolTip.Tip="수컷">
+                      <c:LineIcon Data="{StaticResource IconMale}" Foreground="{DynamicResource Sky}" />
+                    </RadioButton>
+                    <RadioButton Grid.Column="1" Classes="seg" GroupName="gender" IsChecked="{Binding IsFemale}" ToolTip.Tip="암컷">
+                      <c:LineIcon Data="{StaticResource IconFemale}" Foreground="{DynamicResource Accent}" />
+                    </RadioButton>
+                    <RadioButton Grid.Column="2" Classes="seg" GroupName="gender" IsChecked="{Binding IsGenderless}" ToolTip.Tip="성별 없음">
+                      <c:LineIcon Data="{StaticResource IconGenderless}" />
+                    </RadioButton>
+                  </Grid>
+                </Border>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="경험치" Classes="label" />
+                <c:NumberBox Value="{Binding EXP}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasEggFlag}" VerticalAlignment="Bottom">
+                <TextBlock Text="상태" Classes="label" />
+                <ToggleButton Classes="chip" IsChecked="{Binding IsEgg}" MinHeight="42" HorizontalAlignment="Stretch" CornerRadius="12">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconEgg}" />
+                    <TextBlock Text="알" />
+                  </StackPanel>
+                </ToggleButton>
+              </StackPanel>
+            </c:FormGrid>
+          </StackPanel>
+        </Border>
+
+        <!-- 능력치 -->
+        <Border Classes="card" IsVisible="{Binding ShowStats}">
+          <StackPanel Spacing="6">
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,6">
+              <Border Classes="iconChip" Background="{DynamicResource AccentSoft}"><c:LineIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource AccentInk}" /></Border>
+              <TextBlock Grid.Column="1" Text="능력치" Classes="h3" Margin="10,0" />
+              <StackPanel Grid.Column="2" Spacing="0" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding IVTotal, StringFormat='개체값 합 {0}'}" Classes="caption" HorizontalAlignment="Right" />
+                <TextBlock Text="{Binding EVTotal, StringFormat='노력치 합 {0}'}" Classes="caption" HorizontalAlignment="Right" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="44,*,52,4,60,46">
+              <TextBlock Text="능력" Classes="statHead" HorizontalAlignment="Left" />
+              <TextBlock Grid.Column="1" Text="종족값" Classes="statHead" HorizontalAlignment="Left" />
+              <TextBlock Grid.Column="2" Text="{Binding IVLabel}" Classes="statHead" />
+              <TextBlock Grid.Column="4" Text="{Binding EVLabel}" Classes="statHead" />
+              <TextBlock Grid.Column="5" Text="실수치" Classes="statHead" HorizontalAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Stats}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StatRowViewModel">
+                  <Grid ColumnDefinitions="44,*,52,4,60,46" Margin="0,3">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="1">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                                 Foreground="{Binding NatureMod, Converter={x:Static c:NatureModBrushConverter.Instance}}" />
+                      <TextBlock Text="{Binding NatureMod, Converter={x:Static c:NatureModTextConverter.Instance}}" FontSize="9"
+                                 Foreground="{Binding NatureMod, Converter={x:Static c:NatureModBrushConverter.Instance}}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" Spacing="3">
+                      <TextBlock Text="{Binding Base}" FontSize="12" Classes="muted" />
+                      <c:RatioBar Value="{Binding BaseRatio}" Fill="{DynamicResource Primary}" Track="{DynamicResource Surface3}" Height="5" />
+                    </StackPanel>
+                    <c:NumberBox Grid.Column="2" Classes="compact" Value="{Binding IV}" />
+                    <c:NumberBox Grid.Column="4" Classes="compact" Value="{Binding EV}" />
+                    <TextBlock Grid.Column="5" Text="{Binding Total}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Foreground="{Binding NatureMod, Converter={x:Static c:NatureModBrushConverter.Instance}}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 대단한 특훈 -->
+            <Border Classes="soft" IsVisible="{Binding HasHyperTrain}" Margin="0,6,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding HyperTrainInfo}" Classes="caption" />
+                <ItemsControl ItemsSource="{Binding Stats}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><c:FormGrid MinItemWidth="64" MaxColumns="6" ColumnSpacing="6" RowSpacing="6" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StatRowViewModel">
+                      <ToggleButton Classes="chip" Content="{Binding Name}" IsChecked="{Binding IsHyperTrained}" HorizontalAlignment="Stretch" Padding="4,0" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,8,*">
+                  <Button Classes="small" Content="특훈 추천" Command="{Binding SuggestHyperTrainCommand}" HorizontalAlignment="Stretch" />
+                  <Button Grid.Column="2" Classes="small" Content="특훈 해제" Command="{Binding ClearHyperTrainCommand}" HorizontalAlignment="Stretch" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <c:FormGrid MinItemWidth="110" MaxColumns="3" ColumnSpacing="8" RowSpacing="8" Margin="0,6,0,0">
+              <Button Classes="small tonal" Content="개체값 최대" Command="{Binding MaxIVsCommand}" HorizontalAlignment="Stretch" />
+              <Button Classes="small" Content="노력치 비우기" Command="{Binding ClearEVsCommand}" HorizontalAlignment="Stretch" />
+              <Button Classes="small" Content="노력치 최대" Command="{Binding MaxEVsGBCommand}" IsVisible="{Binding IsGameBoyEV}" HorizontalAlignment="Stretch" />
+            </c:FormGrid>
+
+            <StackPanel IsVisible="{Binding HasHiddenPower}" Margin="0,6,0,0">
+              <TextBlock Text="잠재파워 타입 (고르면 가능한 최대 개체값으로 맞춰요)" Classes="label" />
+              <c:PickerField Title="잠재파워 타입" ItemsSource="{Binding HiddenPowerTypeList}" SelectedItem="{Binding HiddenPowerType}" />
+              <TextBlock Text="{Binding HiddenPower}" Classes="caption" Margin="2,6,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 기술 -->
+        <Border Classes="card" IsVisible="{Binding ShowMoves}">
+          <StackPanel>
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconChip" Background="{DynamicResource SkySoft}"><c:LineIcon Data="{StaticResource IconTarget}" Foreground="{DynamicResource Sky}" /></Border>
+              <TextBlock Grid.Column="1" Text="기술" Classes="h3" Margin="10,0" />
+              <Button Grid.Column="2" Classes="small tonal" Command="{Binding SuggestMovesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconSparkle}" />
+                  <TextBlock Text="추천 기술" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Moves}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MoveSlotViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,0,0,5">
+                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Classes="muted" />
+                        <TextBlock Text="{Binding PP, StringFormat='PP {0}'}" FontSize="12" Classes="faint" />
+                      </StackPanel>
+                      <c:PickerField Title="{Binding Label}" ItemsSource="{Binding $parent[ItemsControl].((vm:EditorViewModel)DataContext).MoveList}"
+                                     SelectedItem="{Binding Move}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0" IsVisible="{Binding ShowPP}">
+                      <TextBlock Text="포인트업" FontSize="12" FontWeight="SemiBold" Classes="muted" Margin="2,0,0,5" />
+                      <c:NumberBox Value="{Binding PPUps}" Maximum="3" Width="56" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel IsVisible="{Binding HasRelearn}" Margin="0,4,0,0">
+              <Border Classes="divider" />
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                <TextBlock Text="떠올리기 기술" Classes="title" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="small" Content="추천으로 채우기" Command="{Binding SuggestRelearnCommand}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Relearn}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><c:FormGrid MinItemWidth="128" MaxColumns="2" RowSpacing="8" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MoveSlotViewModel">
+                    <c:PickerField Title="{Binding Label}" ItemsSource="{Binding $parent[ItemsControl].((vm:EditorViewModel)DataContext).MoveList}"
+                                   SelectedItem="{Binding Move}" Placeholder="(없음)" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 트레이너 · 만남 -->
+        <Border Classes="card" IsVisible="{Binding ShowOrigin}">
+          <StackPanel>
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource VioletSoft}"><c:LineIcon Data="{StaticResource IconTrainer}" Foreground="{DynamicResource Violet}" /></Border>
+              <TextBlock Grid.Column="1" Text="어버이 · 만남" Classes="h3" Margin="10,0" />
+            </Grid>
+            <c:FormGrid MinItemWidth="128" MaxColumns="3">
+              <StackPanel>
+                <TextBlock Text="어버이 이름" Classes="label" />
+                <TextBox Text="{Binding OriginalTrainer}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasOTGender}">
+                <TextBlock Text="어버이 성별" Classes="label" />
+                <Border Classes="seg">
+                  <Grid ColumnDefinitions="*,*">
+                    <RadioButton Classes="seg" GroupName="otGender" IsChecked="{Binding !OTFemale, Mode=OneWay}" Content="남" />
+                    <RadioButton Grid.Column="1" Classes="seg" GroupName="otGender" IsChecked="{Binding OTFemale}" Content="여" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="ID (TID)" Classes="label" />
+                <c:NumberBox Value="{Binding DisplayTID}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasSID}">
+                <TextBlock Text="비밀 ID (SID)" Classes="label" />
+                <c:NumberBox Value="{Binding DisplaySID}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasOriginGame}" c:FormGrid.Full="True">
+                <TextBlock Text="원래 게임" Classes="label" />
+                <c:PickerField Title="원래 게임" ItemsSource="{Binding VersionList}" SelectedItem="{Binding Version}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasMetLocation}" c:FormGrid.Full="True">
+                <TextBlock Text="만난 장소" Classes="label" />
+                <c:PickerField Title="만난 장소" ItemsSource="{Binding MetLocationList}" SelectedItem="{Binding MetLocation}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="만난 레벨" Classes="label" />
+                <c:NumberBox Value="{Binding MetLevel}" Maximum="100" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasMetDate}" c:FormGrid.Full="True">
+                <TextBlock Text="만난 날짜" Classes="label" />
+                <DatePicker SelectedDate="{Binding MetDate, Converter={x:Static c:DateOffsetConverter.Instance}}"
+                            YearFormat="yyyy년" MonthFormat="M월" DayFormat="d일" MinWidth="0" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </c:FormGrid>
+            <Button Classes="tonal" Command="{Binding ApplySaveTrainerCommand}" HorizontalAlignment="Stretch" Margin="0,12,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconTrainer}" />
+                <TextBlock Text="세이브 트레이너로 맞추기" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <!-- ID · 이로치 -->
+        <Border Classes="card" IsVisible="{Binding ShowExtra}">
+          <StackPanel>
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconChip" Background="{DynamicResource GoldSoft}"><c:LineIcon Data="{StaticResource IconStar}" Foreground="{DynamicResource Gold}" /></Border>
+              <TextBlock Grid.Column="1" Text="이로치 · ID" Classes="h3" Margin="10,0" />
+              <ToggleButton Grid.Column="2" Classes="chip" IsChecked="{Binding IsShiny, Mode=OneWay}" Command="{Binding ToggleShinyCommand}" IsVisible="{Binding HasShiny}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconStar}" IsFilled="{Binding IsShiny}" />
+                  <TextBlock Text="이로치" />
+                </StackPanel>
+              </ToggleButton>
+            </Grid>
+            <c:FormGrid MinItemWidth="140" MaxColumns="2">
+              <StackPanel IsVisible="{Binding HasPID}">
+                <TextBlock Text="PID (16진수)" Classes="label" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding PID}" Classes="mono" MaxLength="8" />
+                  <Button Grid.Column="1" Classes="icon" Command="{Binding RandomizePIDCommand}" ToolTip.Tip="다시 뽑기" Margin="4,0,0,0">
+                    <c:LineIcon Data="{StaticResource IconDice}" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasEC}">
+                <TextBlock Text="암호화 상수 (EC)" Classes="label" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding EncryptionConstant}" Classes="mono" MaxLength="8" />
+                  <Button Grid.Column="1" Classes="icon" Command="{Binding RandomizeECCommand}" ToolTip.Tip="다시 뽑기 (적법성 유지)" Margin="4,0,0,0">
+                    <c:LineIcon Data="{StaticResource IconDice}" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </c:FormGrid>
+            <TextBlock Classes="caption" Margin="2,10,0,0" Text="PID 를 다시 뽑으면 지금 성별은 그대로 두고, EC 는 적법성이 깨지면 원래 값으로 돌아가요." />
+          </StackPanel>
+        </Border>
+
+        <!-- 마크 · 소유자 · 추억 -->
+        <Border Classes="card" IsVisible="{Binding ShowExtra}">
+          <StackPanel Spacing="4">
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource AccentSoft}"><c:LineIcon Data="{StaticResource IconHeart}" Foreground="{DynamicResource AccentInk}" /></Border>
+              <TextBlock Grid.Column="1" Text="마크 · 소유자 · 추억" Classes="h3" Margin="10,0" />
+            </Grid>
+            <StackPanel IsVisible="{Binding HasMarkings}">
+              <TextBlock Text="마크 (누를 때마다 바뀌어요)" Classes="label" />
+              <ItemsControl ItemsSource="{Binding Markings}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MarkingViewModel">
+                    <Button Classes="plain mark" Margin="0,0,6,6" Content="{Binding Shape}" Command="{Binding CycleCommand}" IsVisible="{Binding IsAvailable}"
+                            Foreground="{Binding Color, Converter={x:Static c:HexBrushConverter.Instance}}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasHandler}" Spacing="10" Margin="0,4,0,0">
+              <StackPanel>
+                <TextBlock Text="지금 데리고 있는 사람" Classes="label" />
+                <Border Classes="seg">
+                  <Grid ColumnDefinitions="*,*">
+                    <RadioButton Classes="seg" GroupName="handler" IsChecked="{Binding !IsWithHandler, Mode=OneWay}" Content="어버이" />
+                    <RadioButton Grid.Column="1" Classes="seg" GroupName="handler" IsChecked="{Binding IsWithHandler}" Content="다른 트레이너" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+              <c:FormGrid MinItemWidth="128" MaxColumns="2">
+                <StackPanel>
+                  <TextBlock Text="소유자 이름" Classes="label" />
+                  <TextBox Text="{Binding HandlerName}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="소유자 친밀도" Classes="label" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <c:NumberBox Value="{Binding HandlerFriendship}" Maximum="255" />
+                    <Button Grid.Column="1" Classes="small tonal" Content="MAX" Command="{Binding MaxHandlerFriendshipCommand}" Margin="6,0,0,0" MinHeight="42" />
+                  </Grid>
+                </StackPanel>
+              </c:FormGrid>
+            </StackPanel>
+            <StackPanel DataContext="{Binding OTMemory}" x:DataType="vm:MemoryViewModel" IsVisible="{Binding IsAvailable}" Margin="0,8,0,0">
+              <Border Classes="divider" Margin="0,0,0,10" />
+              <TextBlock Text="{Binding Header}" Classes="title" Margin="0,0,0,8" />
+              <c:FormGrid MinItemWidth="128" MaxColumns="2">
+                <c:PickerField c:FormGrid.Full="True" Title="추억" ItemsSource="{Binding MemoryList}" SelectedItem="{Binding Memory}" />
+                <c:PickerField c:FormGrid.Full="True" Title="추억 대상" ItemsSource="{Binding ArgumentList}" SelectedItem="{Binding Argument}" IsVisible="{Binding HasArgument}" />
+                <c:PickerField Title="강도" ItemsSource="{Binding Intensities}" UseIndex="True" SelectedIndex="{Binding Intensity}" />
+                <c:PickerField Title="기분" ItemsSource="{Binding Feelings}" UseIndex="True" SelectedIndex="{Binding Feeling}" />
+              </c:FormGrid>
+            </StackPanel>
+            <StackPanel DataContext="{Binding HTMemory}" x:DataType="vm:MemoryViewModel" IsVisible="{Binding IsAvailable}" Margin="0,8,0,0">
+              <Border Classes="divider" Margin="0,0,0,10" />
+              <TextBlock Text="{Binding Header}" Classes="title" Margin="0,0,0,8" />
+              <c:FormGrid MinItemWidth="128" MaxColumns="2">
+                <c:PickerField c:FormGrid.Full="True" Title="추억" ItemsSource="{Binding MemoryList}" SelectedItem="{Binding Memory}" />
+                <c:PickerField c:FormGrid.Full="True" Title="추억 대상" ItemsSource="{Binding ArgumentList}" SelectedItem="{Binding Argument}" IsVisible="{Binding HasArgument}" />
+                <c:PickerField Title="강도" ItemsSource="{Binding Intensities}" UseIndex="True" SelectedIndex="{Binding Intensity}" />
+                <c:PickerField Title="기분" ItemsSource="{Binding Feelings}" UseIndex="True" SelectedIndex="{Binding Feeling}" />
+              </c:FormGrid>
+            </StackPanel>
+            <TextBlock Classes="caption" Text="이 세대에는 마크·추억이 없어요." IsVisible="{Binding !HasHandler}" Margin="2,6,0,0" />
+          </StackPanel>
+        </Border>
+
+        <!-- 다른 칸에 복사 · 리본 -->
+        <Border Classes="card" IsVisible="{Binding ShowExtra}">
+          <StackPanel Spacing="10">
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+              <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconCopy}" /></Border>
+              <TextBlock Grid.Column="1" Text="복사 · 리본" Classes="h3" Margin="10,0" />
+            </Grid>
+            <StackPanel IsVisible="{Binding CanCopyToBox}" Spacing="8">
+              <TextBlock Text="편집 중인 포켓몬을 원하는 칸에 복사" Classes="label" Margin="2,0,0,0" />
+              <c:FormGrid MinItemWidth="120" MaxColumns="2">
+                <c:PickerField Title="박스" ItemsSource="{Binding CopyBoxNames}" UseIndex="True" SelectedIndex="{Binding CopyBox}" />
+                <c:PickerField Title="칸" ItemsSource="{Binding CopySlotNames}" UseIndex="True" SelectedIndex="{Binding CopySlot}" />
+              </c:FormGrid>
+              <TextBlock Text="{Binding CopyTargetInfo}" Classes="caption" />
+              <Button Command="{Binding CopyToBoxCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconCopy}" />
+                  <TextBlock Text="이 칸에 복사" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <Border Classes="divider" Margin="0,2" />
+            <c:FormGrid MinItemWidth="120" MaxColumns="2" ColumnSpacing="8" RowSpacing="8">
+              <Button Classes="small tonal" Command="{Binding SetAllRibbonsCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconRibbon}" />
+                  <TextBlock Text="적법한 리본 모두" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Content="리본 모두 떼기" Command="{Binding RemoveRibbonsCommand}" HorizontalAlignment="Stretch" />
+              <Button Classes="small" Command="{Binding CopyShowdownCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconCopy}" />
+                  <TextBlock Text="쇼다운 복사" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Command="{Binding Main.ExportEntityCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconUpload}" />
+                  <TextBlock Text="pk 파일로" />
+                </StackPanel>
+              </Button>
+            </c:FormGrid>
+          </StackPanel>
+        </Border>
+
+        <!-- 적법성 -->
+        <Border Classes="card" IsVisible="{Binding ShowLegality}">
+          <StackPanel Spacing="10">
+            <Grid Classes="cardHead" ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+              <Border Classes="iconChip" Background="{DynamicResource GoodSoft}" IsVisible="{Binding IsLegal}">
+                <c:LineIcon Data="{StaticResource IconShield}" Foreground="{DynamicResource Good}" />
+              </Border>
+              <Border Classes="iconChip" Background="{DynamicResource BadSoft}" IsVisible="{Binding !IsLegal}">
+                <c:LineIcon Data="{StaticResource IconAlert}" Foreground="{DynamicResource Bad}" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="적법성 검사" Classes="h3" />
+                <TextBlock Text="{Binding LegalitySummary}" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="soft" IsVisible="{Binding HasLegality}">
+              <SelectableTextBlock Text="{Binding LegalityReport}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Ink}" />
+            </Border>
+            <TextBlock Classes="caption" Text="포켓몬을 고르면 바로 검사해요." IsVisible="{Binding !HasLegality}" />
+            <Button Classes="accent" Command="{Binding LegalizeCommand}" IsVisible="{Binding IsIllegal}" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconWand}" />
+                <TextBlock Text="ALM 으로 적법하게 고치기" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </c:MasonryPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

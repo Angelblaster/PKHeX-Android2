@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 원본 플러그인과 같은 버전 번호 사용 -->
+  <Import Project="$(PluginsDir)Directory.Build.props" />
+  <!-- santacrab2/PKHeX-Plugins 의 AutoLegalityMod 코어를 소스 그대로 컴파일 (NuGet 대신 PKHeX.Core 소스 참조) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(PluginsDir)PKHeX.Core.AutoMod\**\*.cs" Exclude="$(PluginsDir)PKHeX.Core.AutoMod\obj\**;$(PluginsDir)PKHeX.Core.AutoMod\bin\**" LinkBase="AutoMod" />
+  </ItemGroup>
+  <!--
+    안드로이드/리눅스 패치: ModLogic 이 ShowdownSet.Text 를 '\r' 로 잘라 첫 줄만 쓰는데,
+    윈도우가 아니면 줄바꿈이 '\n' 뿐이라 전체 텍스트(Shiny: Yes, IV 0 등)가 넘어가 살아있는 도감 생성이 전부 실패함.
+    원본 파일은 건드리지 않고 빌드할 때 고친 사본을 컴파일합니다.
+  -->
+  <PropertyGroup>
+    <_ModLogicSrc>$(PluginsDir)PKHeX.Core.AutoMod\Enhancements\ModLogic.cs</_ModLogicSrc>
+    <_ModLogicPatched>$(MSBuildProjectDirectory)\obj\patched\ModLogic.cs</_ModLogicPatched>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="$(_ModLogicSrc)" />
+    <Compile Include="$(_ModLogicPatched)" Link="AutoMod\Enhancements\ModLogic.cs" />
+  </ItemGroup>
+  <UsingTask TaskName="PatchNewlineSplit" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var text = System.IO.File.ReadAllText(Source);
+        var patched = text.Replace(".Split('\\r')[0]", ".Split('\\n')[0].TrimEnd('\\r')");
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Destination));
+        if (!System.IO.File.Exists(Destination) || System.IO.File.ReadAllText(Destination) != patched)
+            System.IO.File.WriteAllText(Destination, patched);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="PatchModLogic" BeforeTargets="BeforeBuild;CoreCompile">
+    <PatchNewlineSplit Source="$(_ModLogicSrc)" Destination="$(_ModLogicPatched)" />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PKHeXDir)PKHeX.Core\PKHeX.Core.csproj" />
+  </ItemGroup>
+</Project>

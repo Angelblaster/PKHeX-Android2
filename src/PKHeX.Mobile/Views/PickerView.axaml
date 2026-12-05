@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             x:Class="PKHeX.Mobile.Views.PickerView"
+             x:DataType="vm:PickerViewModel">
+  <UserControl.Styles>
+    <!-- 좁은 화면: 거의 전체 화면 시트 / 넓은 화면: 가운데 창 -->
+    <Style Selector="Border#Sheet">
+      <Setter Property="Margin" Value="0,56,0,0" />
+      <Setter Property="CornerRadius" Value="24,24,0,0" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="v|ShellView.wide Border#Sheet">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Width" Value="520" />
+      <Setter Property="Height" Value="680" />
+      <Setter Property="MaxHeight" Value="{Binding $parent[v:ShellView].Bounds.Height}" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="BoxShadow" Value="0 12 40 0 #40000000" />
+    </Style>
+    <Style Selector="Button.row">
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="46" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button.row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    </Style>
+    <Style Selector="Button.row.current">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="Sheet" Background="{DynamicResource Surface}" Padding="14,12,14,8">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4,0,0,8">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Classes="h3" />
+          <TextBlock Text="{Binding CountText}" Classes="caption" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="icon" Command="{Binding CloseCommand}">
+          <c:LineIcon Data="{StaticResource IconClose}" />
+        </Button>
+      </Grid>
+      <Grid DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding ShowSearch}">
+        <TextBox x:Name="Search" Text="{Binding Query}" Watermark="검색 — 초성도 돼요 (예: ㅍㅋㅊ)" Padding="40,0,12,0">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding PickFirstCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <c:LineIcon Data="{StaticResource IconSearch}" Width="18" Height="18" Margin="13,0,0,0" HorizontalAlignment="Left"
+                    Foreground="{DynamicResource Ink3}" IsHitTestVisible="False" />
+      </Grid>
+      <ListBox x:Name="List" Classes="plain" ItemsSource="{Binding Results}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PickerEntry">
+            <Button Classes="plain row" Classes.current="{Binding IsCurrent}"
+                    Command="{Binding $parent[v:PickerView].((vm:PickerViewModel)DataContext).PickCommand}" CommandParameter="{Binding}">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" FontSize="14.5" VerticalAlignment="Center" />
+                <c:LineIcon Grid.Column="1" Data="{StaticResource IconCheck}" Width="18" Height="18" IsVisible="{Binding IsCurrent}" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

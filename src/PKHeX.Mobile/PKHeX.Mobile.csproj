@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <Version>$(AppVersion).$(AppBuild)</Version>
+    <InformationalVersion>$(AppVersion).$(AppBuild)</InformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- PKHeX.Drawing.PokeSprite 의 스프라이트 PNG 를 그대로 리소스로 포함 (System.Drawing 은 안드로이드에서 못 쓰므로 이미지 파일만 사용) -->
+  <PropertyGroup>
+    <SpriteRoot>$(PKHeXDir)PKHeX.Drawing.PokeSprite\Resources\img\</SpriteRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 'a_' 아트워크 세트가 1~1025 전부를 포함, 이로치는 아트워크→Big 순으로 대체 -->
+    <AvaloniaResource Include="$(SpriteRoot)Artwork Pokemon Sprites\*.png" Link="Sprites\pkm\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)Artwork Shiny Sprites\*.png" Link="Sprites\pkm\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)Big Shiny Sprites\*.png" Link="Sprites\pkm\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)Big Pokemon Sprites\b_unknown.png;$(SpriteRoot)Big Pokemon Sprites\b_490-e.png" Link="Sprites\pkm\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)Big Items\*.png" Link="Sprites\item\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)ball\*.png" Link="Sprites\ball\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)Pokemon Sprite Overlays\*.png" Link="Sprites\overlay\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SpriteRoot)valid.png;$(SpriteRoot)warn.png" Link="Sprites\overlay\%(Filename)%(Extension)" />
+    <!-- 스프라이트 이름 규칙(SpriteName.cs)은 순수 로직이라 그대로 링크 -->
+    <Compile Include="$(PKHeXDir)PKHeX.Drawing.PokeSprite\Util\SpriteName.cs" Link="Upstream\SpriteName.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PKHeXDir)PKHeX.Core\PKHeX.Core.csproj" />
+    <ProjectReference Include="..\Lib\PKHeX.Core.AutoMod\PKHeX.Core.AutoMod.csproj" />
+    <ProjectReference Include="..\Lib\PKHeX.Core.Injection\PKHeX.Core.Injection.csproj" />
+  </ItemGroup>
+</Project>

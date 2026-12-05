@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             x:Class="PKHeX.Mobile.Views.BoxEditorView"
+             x:DataType="vm:MainViewModel">
+  <!-- 박스 + 편집기. 배치는 코드에서 화면 크기에 따라 정해요 (BoxEditorView.axaml.cs) -->
+  <Grid x:Name="Root" Margin="12,0,12,12">
+    <v:BoxPane x:Name="BoxPart" />
+    <Border x:Name="Split" Background="{DynamicResource Line}" />
+    <v:EditorView x:Name="EditorPart" />
+  </Grid>
+</UserControl>

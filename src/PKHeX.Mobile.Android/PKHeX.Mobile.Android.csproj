@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ApplicationId>io.github.angelblaster.pkhexmobile2</ApplicationId>
+    <ApplicationVersion Condition="'$(AppBuild)' != '0'">$(AppBuild)</ApplicationVersion>
+    <ApplicationVersion Condition="'$(AppBuild)' == '0'">1</ApplicationVersion>
+    <ApplicationDisplayVersion>$(AppVersion).$(AppBuild)</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- 대부분의 폰/태블릿은 arm64. 에뮬레이터용은 -p:RuntimeIdentifiers=android-x64 로 빌드 -->
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <!-- .NET 프레임워크만 트리밍(partial). PKHeX/ALM/앱 어셈블리는 IsTrimmable 이 아니라 통째로 보존됨 -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="Icon.png">
+      <Link>Resources\drawable\Icon.png</Link>
+    </AndroidResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PKHeX.Mobile\PKHeX.Mobile.csproj" />
+  </ItemGroup>
+</Project>

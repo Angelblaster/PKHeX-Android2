@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.AlmView"
+             x:DataType="vm:MainViewModel">
+  <DockPanel DataContext="{Binding Tools}" x:DataType="vm:ToolsViewModel" Margin="12,0,12,0">
+    <!-- 작업 중 -->
+    <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,10" IsVisible="{Binding IsBusy}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Progress}" FontWeight="SemiBold" />
+        <ProgressBar IsIndeterminate="True" />
+      </StackPanel>
+    </Border>
+    <ScrollViewer>
+      <StackPanel Margin="0,0,0,20" MaxWidth="1100">
+        <c:MasonryPanel MinColumnWidth="340" MaxColumns="2" IsEnabled="{Binding !IsBusy}">
+          <!-- 쇼다운 세트 -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="iconChip" Background="{DynamicResource VioletSoft}"><c:LineIcon Data="{StaticResource IconSparkle}" Foreground="{DynamicResource Violet}" /></Border>
+                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                  <TextBlock Text="쇼다운 세트로 만들기" Classes="h3" />
+                  <TextBlock Text="한 마리는 편집기로, 여러 마리는 지금 박스 빈 칸에" Classes="caption" />
+                </StackPanel>
+              </Grid>
+              <TextBox Text="{Binding ShowdownText}" AcceptsReturn="True" TextWrapping="Wrap" Height="190" VerticalContentAlignment="Top"
+                       Padding="12,10" Classes="mono" FontSize="12.5"
+                       Watermark="Garchomp @ Choice Scarf&#10;Ability: Rough Skin&#10;Shiny: Yes&#10;Jolly Nature&#10;- Earthquake&#10;- Outrage" />
+              <Grid ColumnDefinitions="*,8,*">
+                <Button Command="{Binding PasteCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconPaste}" />
+                    <TextBlock Text="붙여넣기" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="accent" Command="{Binding ImportCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconWand}" />
+                    <TextBlock Text="적법하게 만들기" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- 박스 일괄 -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconBox}" /></Border>
+                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                  <TextBlock Text="지금 박스 통째로" Classes="h3" />
+                  <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Box.BoxTitle}" Classes="caption" />
+                </StackPanel>
+              </Grid>
+              <Button Classes="primary" Command="{Binding LegalizeBoxCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconShield}" />
+                  <TextBlock Text="부적법한 포켓몬만 적법화" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding ExportBoxCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconCopy}" />
+                  <TextBlock Text="박스를 쇼다운 형식으로 복사" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- 살아있는 도감 -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="iconChip" Background="{DynamicResource AccentSoft}"><c:LineIcon Data="{StaticResource IconDex}" Foreground="{DynamicResource AccentInk}" /></Border>
+                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                  <TextBlock Text="살아있는 도감" Classes="h3" />
+                  <TextBlock Text="이 게임에 있는 포켓몬을 한 마리씩 박스에" Classes="caption" />
+                </StackPanel>
+              </Grid>
+              <WrapPanel>
+                <ToggleButton Classes="chip" Content="폼도 모두" IsChecked="{Binding DexIncludeForms}" Margin="0,0,6,6" />
+                <ToggleButton Classes="chip" IsChecked="{Binding DexShiny}" Margin="0,0,6,6">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <c:LineIcon Data="{StaticResource IconStar}" IsFilled="True" />
+                    <TextBlock Text="이로치" />
+                  </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="chip" Content="박스 덮어쓰기" IsChecked="{Binding DexOverwrite}" Margin="0,0,6,6" />
+              </WrapPanel>
+              <TextBlock Classes="caption" Text="덮어쓰기를 끄면 빈 칸에만 넣어요. 시간이 조금 걸려요 (수백 마리)." />
+              <Button Classes="tonal" Command="{Binding LivingDexCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconSparkle}" />
+                  <TextBlock Text="도감 만들기" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- 버전 -->
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Text="ALM (Auto Legality Mod)" Classes="title" />
+              <TextBlock Text="{Binding AlmVersion}" Classes="caption" />
+              <TextBlock Classes="caption" Text="생성 결과는 PKHeX 적법성 검사를 통과한 것만 '성공'으로 쳐요. 실패하면 세트를 조금 바꿔 다시 시도해 주세요." />
+            </StackPanel>
+          </Border>
+        </c:MasonryPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

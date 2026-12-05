@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             x:Class="PKHeX.Mobile.Views.ShellView"
+             x:DataType="vm:MainViewModel"
+             Foreground="{DynamicResource Ink}"
+             Background="{DynamicResource Bg}"
+             TopLevel.AutoSafeAreaPadding="True"
+             TopLevel.SystemBarColor="{DynamicResource Bg}"
+             Focusable="True">
+  <UserControl.Styles>
+    <!-- 레일 버튼: 고른 목적지는 알약 모양 바탕 -->
+    <Style Selector="Button.rail">
+      <Setter Property="Padding" Value="0,6" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink2}" />
+    </Style>
+    <Style Selector="Button.rail Border.pill">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.rail:pointerover Border.pill">
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    </Style>
+    <Style Selector="Button.rail.selected Border.pill">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoft}" />
+    </Style>
+    <Style Selector="Button.rail.selected">
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}" />
+    </Style>
+    <Style Selector="Button.rail.selected TextBlock">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- 아래에서 올라오는 시트: 좁은 화면은 바닥에 붙고, 넓은 화면은 가운데 창 -->
+    <Style Selector="Border.sheet">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="CornerRadius" Value="24,24,0,0" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="18,10,18,22" />
+      <Setter Property="MaxHeight" Value="720" />
+    </Style>
+    <Style Selector="v|ShellView.wide Border.sheet">
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Width" Value="460" />
+      <Setter Property="Padding" Value="22,14,22,22" />
+      <Setter Property="BoxShadow" Value="0 12 40 0 #40000000" />
+    </Style>
+    <Style Selector="Border.grabber">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource LineStrong}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="v|ShellView.wide Border.grabber">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- 메뉴 줄 -->
+    <Style Selector="Button.menuRow">
+      <Setter Property="Padding" Value="6,12" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button.menuRow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+    <Grid ColumnDefinitions="Auto,*">
+      <!-- ───── 넓은 화면: 왼쪽 레일 ───── -->
+      <Border Grid.Column="0" Width="92" IsVisible="{Binding IsWide}"
+              Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <Image DockPanel.Dock="Top" Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="42" Height="42" Margin="0,18,0,14" />
+          <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <ItemsControl ItemsSource="{Binding RailItems}" Margin="0,0,0,12">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavEntry">
+                  <Button Classes="plain rail" Classes.selected="{Binding IsSelected}"
+                          Command="{Binding GoCommand}">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                      <Border Classes="pill" Width="58" Height="32" CornerRadius="16" HorizontalAlignment="Center">
+                        <c:LineIcon Data="{Binding Icon, Converter={x:Static c:ResourceConverter.Instance}}" Width="22" Height="22" />
+                      </Border>
+                      <TextBlock Text="{Binding Title}" FontSize="11.5" TextAlignment="Center" HorizontalAlignment="Center"
+                                 TextWrapping="Wrap" MaxWidth="84" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- ───── 내용 ───── -->
+      <DockPanel Grid.Column="1">
+        <!-- 위쪽 막대 -->
+        <Grid DockPanel.Dock="Top" Height="58" Margin="6,0,8,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+          <Button Classes="icon" IsVisible="{Binding ShowBackButton}" Command="{Binding GoBackCommand}" Margin="0,0,2,0">
+            <c:LineIcon Data="{StaticResource IconBack}" />
+          </Button>
+          <Image Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="30" Height="30" Margin="8,0,6,0"
+                 IsVisible="{Binding ShowAppIcon}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,4,0">
+            <TextBlock Text="{Binding ScreenTitle}" Classes="h3" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Classes="badge accent" Padding="6,1" IsVisible="{Binding IsDirty}">
+                <TextBlock Text="저장 안 됨" FontSize="10.5" />
+              </Border>
+              <TextBlock Text="{Binding TopSubtitle}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+          <!-- 넓은 화면: 글자 버튼 -->
+          <Button Grid.Column="2" Classes="ghost" IsVisible="{Binding IsWide}" Command="{Binding OpenSaveCommand}" Margin="0,0,4,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LineIcon Data="{StaticResource IconOpen}" />
+              <TextBlock Text="열기" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" IsVisible="{Binding HasSave}" Command="{Binding SaveFileCommand}"
+                  Classes="primary" Classes.icon="{Binding IsCompact}" Margin="0,0,4,0" ToolTip.Tip="세이브 저장">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LineIcon Data="{StaticResource IconSave}" />
+              <TextBlock Text="저장" IsVisible="{Binding IsWide}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="4" Classes="icon" Command="{Binding ToggleSaveMenuCommand}" ToolTip.Tip="파일 메뉴">
+            <c:LineIcon Data="{StaticResource IconMore}" />
+          </Button>
+        </Grid>
+        <c:ScreenHost x:Name="Host" Current="{Binding CurrentScreen}" />
+      </DockPanel>
+    </Grid>
+
+    <!-- ───── 파일 메뉴 시트 ───── -->
+    <Panel IsVisible="{Binding IsSaveMenuOpen}">
+      <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding CloseSheetsCommand}" Cursor="Arrow" />
+      <Border Classes="sheet">
+        <StackPanel>
+          <Border Classes="grabber" />
+          <Grid ColumnDefinitions="Auto,*" Margin="2,0,0,10">
+            <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconFile}" /></Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SaveGame}" Classes="h3" />
+              <TextBlock Text="{Binding SaveTitle}" Classes="caption" />
+            </StackPanel>
+          </Grid>
+          <Button Classes="plain menuRow" Command="{Binding OpenSaveCommand}">
+            <Grid ColumnDefinitions="Auto,*"><c:LineIcon Data="{StaticResource IconOpen}" Margin="4,0,14,0" /><StackPanel Grid.Column="1"><TextBlock Text="세이브·포켓몬 파일 열기" Classes="title" /><TextBlock Text="main, *.sav, pk9 같은 파일" Classes="caption" /></StackPanel></Grid>
+          </Button>
+          <Button Classes="plain menuRow" Command="{Binding SaveFileCommand}" IsEnabled="{Binding HasSave}">
+            <Grid ColumnDefinitions="Auto,*"><c:LineIcon Data="{StaticResource IconSave}" Margin="4,0,14,0" /><StackPanel Grid.Column="1"><TextBlock Text="저장 (원본에 덮어쓰기)" Classes="title" /><TextBlock Text="연 파일에 그대로 써요" Classes="caption" /></StackPanel></Grid>
+          </Button>
+          <Button Classes="plain menuRow" Command="{Binding SaveAsCommand}" IsEnabled="{Binding HasSave}">
+            <Grid ColumnDefinitions="Auto,*"><c:LineIcon Data="{StaticResource IconDownload}" Margin="4,0,14,0" /><StackPanel Grid.Column="1"><TextBlock Text="다른 이름으로 저장" Classes="title" /><TextBlock Text="새 파일로 내보내기" Classes="caption" /></StackPanel></Grid>
+          </Button>
+          <Button Classes="plain menuRow" Command="{Binding OpenNewSaveCommand}">
+            <Grid ColumnDefinitions="Auto,*"><c:LineIcon Data="{StaticResource IconPlus}" Margin="4,0,14,0" /><StackPanel Grid.Column="1"><TextBlock Text="빈 세이브 만들기" Classes="title" /><TextBlock Text="게임을 골라 새로 시작" Classes="caption" /></StackPanel></Grid>
+          </Button>
+          <Button Classes="plain menuRow" Command="{Binding ExportEntityCommand}">
+            <Grid ColumnDefinitions="Auto,*"><c:LineIcon Data="{StaticResource IconUpload}" Margin="4,0,14,0" /><StackPanel Grid.Column="1"><TextBlock Text="편집 중인 포켓몬 내보내기" Classes="title" /><TextBlock Text="pk 파일로 저장" Classes="caption" /></StackPanel></Grid>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Panel>
+
+    <!-- ───── 빈 세이브 고르기 ───── -->
+    <Panel IsVisible="{Binding IsNewSaveOpen}">
+      <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding CloseSheetsCommand}" Cursor="Arrow" />
+      <Border Classes="sheet">
+        <DockPanel>
+          <Border Classes="grabber" DockPanel.Dock="Top" />
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="2,0,0,8">
+            <StackPanel>
+              <TextBlock Text="빈 세이브 만들기" Classes="h3" />
+              <TextBlock Text="트레이너 'PKHeX' · 한국어로 만들어요" Classes="caption" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="icon" Command="{Binding CloseSheetsCommand}"><c:LineIcon Data="{StaticResource IconClose}" /></Button>
+          </Grid>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding BlankGames}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><c:FormGrid MinItemWidth="128" MaxColumns="3" ColumnSpacing="8" RowSpacing="8" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BlankGame">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,8" MinHeight="52"
+                          Command="{Binding $parent[v:ShellView].((vm:MainViewModel)DataContext).NewBlankCommand}" CommandParameter="{Binding}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" Classes="title" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Group}" Classes="caption" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
+
+    <!-- ───── 고르기 창 ───── -->
+    <Panel IsVisible="{Binding HasPicker}">
+      <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding Picker.CloseCommand}" Cursor="Arrow" />
+      <v:PickerView x:Name="PickerHost" DataContext="{Binding Picker}" />
+    </Panel>
+
+    <!-- ───── 확인 창 ───── -->
+    <Panel IsVisible="{Binding HasConfirm}">
+      <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding Confirm.CancelCommand}" Cursor="Arrow" />
+      <Border Background="{DynamicResource Surface}" CornerRadius="24" Padding="22,20,22,16" Margin="24"
+              MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch" BoxShadow="0 12 40 0 #40000000"
+              DataContext="{Binding Confirm}" x:DataType="vm:ConfirmViewModel">
+        <StackPanel Spacing="10">
+          <Border Classes="iconChip" HorizontalAlignment="Left" Background="{DynamicResource BadSoft}" IsVisible="{Binding IsDanger}">
+            <c:LineIcon Data="{StaticResource IconAlert}" Foreground="{DynamicResource Bad}" />
+          </Border>
+          <TextBlock Text="{Binding Title}" Classes="h3" />
+          <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Classes="muted" />
+          <Grid ColumnDefinitions="*,10,*" Margin="0,10,0,0">
+            <Button Content="취소" Command="{Binding CancelCommand}" HorizontalAlignment="Stretch" />
+            <Button Grid.Column="2" Content="{Binding OkText}" Command="{Binding OkCommand}" HorizontalAlignment="Stretch"
+                    Classes="primary" Classes.dangerSolid="{Binding IsDanger}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Panel>
+
+    <!-- ───── 알림 ───── -->
+    <Border IsVisible="{Binding ToastMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,0,16,24" MaxWidth="560"
+            Background="{DynamicResource ToastBg}" CornerRadius="16" Padding="16,12" BoxShadow="0 6 24 0 #33000000"
+            Classes.error="{Binding ToastIsError}">
+      <Border.Styles>
+        <Style Selector="Border.error">
+          <Setter Property="Background" Value="{DynamicResource Bad}" />
+        </Style>
+        <Style Selector="Border.error TextBlock">
+          <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+      </Border.Styles>
+      <Button Classes="plain" Command="{Binding DismissToastCommand}">
+        <TextBlock Text="{Binding ToastMessage}" Foreground="{DynamicResource ToastInk}" TextWrapping="Wrap" FontSize="13.5" />
+      </Button>
+    </Border>
+
+    <!-- ───── 시작 중 ───── -->
+    <Border IsVisible="{Binding !IsReady}" Background="{DynamicResource Bg}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14">
+        <Image Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="84" Height="84" />
+        <TextBlock Text="PKHeX 데이터를 준비하는 중…" Classes="muted" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="160" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

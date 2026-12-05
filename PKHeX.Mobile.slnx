@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Lib/">
+    <Project Path="external/PKHeX/PKHeX.Core/PKHeX.Core.csproj" />
+    <Project Path="src/Lib/PKHeX.Core.AutoMod/PKHeX.Core.AutoMod.csproj" />
+    <Project Path="src/Lib/PKHeX.Core.Injection/PKHeX.Core.Injection.csproj" />
+  </Folder>
+  <Project Path="src/PKHeX.Mobile/PKHeX.Mobile.csproj" />
+  <Project Path="src/PKHeX.Mobile.Android/PKHeX.Mobile.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="src/PKHeX.Mobile.Desktop/PKHeX.Mobile.Desktop.csproj" />
+  <Project Path="tools/Preview/Preview.csproj" />
+</Solution>
