@@ -41,6 +41,9 @@ public sealed partial class NavEntry(Screen screen, string title, string icon, s
 
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private string _detail = "";
+
+    /// <summary>테마가 바뀌면 색(변환기) 다시 계산</summary>
+    public void RefreshTone() => OnPropertyChanged(nameof(Tone));
 }
 
 public sealed partial class MainViewModel : ViewModelBase
@@ -95,6 +98,8 @@ public sealed partial class MainViewModel : ViewModelBase
         HubItems = Destinations.Where(d => d.Screen is not Screen.Home).ToArray();
         ApplyTheme();
         UpdateNav();
+        if (Application.Current is { } app)
+            app.ActualThemeVariantChanged += (_, _) => OnThemeVariantChanged();
         _ = InitAsync();
     }
 
@@ -365,8 +370,16 @@ public sealed partial class MainViewModel : ViewModelBase
         if (Box.MoveMode) { Box.MoveMode = false; return true; }
         if (CanGoBack) { GoBack(); return true; }
         if (CurrentScreen != Screen.Home) { Navigate(Screen.Home); return true; }
+        if (IsDirty && DateTime.UtcNow - _exitArmed > TimeSpan.FromSeconds(3))
+        {
+            _exitArmed = DateTime.UtcNow;
+            Toast("저장하지 않은 변경이 있어요. 그래도 나가려면 뒤로를 한 번 더 눌러 주세요.", true);
+            return true;
+        }
         return false;
     }
+
+    private DateTime _exitArmed;
 
     // ───────── 화면 이동 ─────────
     private readonly List<Screen> _history = [];
@@ -583,6 +596,12 @@ public sealed partial class MainViewModel : ViewModelBase
             2 => ThemeVariant.Dark,
             _ => ThemeVariant.Default,
         };
+    }
+
+    private void OnThemeVariantChanged()
+    {
+        foreach (var d in Destinations) d.RefreshTone();
+        foreach (var s in Editor.Stats) s.Refresh();
     }
 
     public bool ShowSlotLegality

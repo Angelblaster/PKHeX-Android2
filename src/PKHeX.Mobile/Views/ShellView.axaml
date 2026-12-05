@@ -234,7 +234,7 @@
 
     <!-- ───── 알림 ───── -->
     <Border IsVisible="{Binding ToastMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-            VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,0,16,24" MaxWidth="560"
+            VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,0,16,78" MaxWidth="560"
             Background="{DynamicResource ToastBg}" CornerRadius="16" Padding="16,12" BoxShadow="0 6 24 0 #33000000"
             Classes.error="{Binding ToastIsError}">
       <Border.Styles>

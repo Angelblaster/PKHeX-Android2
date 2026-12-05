@@ -103,6 +103,11 @@ Dispatcher.UIThread.Post(async () =>
     {
         if (await Tests.RunVmTestsAsync())
             return;
+        if (Environment.GetEnvironmentVariable("UITEST") == "1")
+        {
+            await UiTest.RunAsync(sav);
+            return;
+        }
         if (Environment.GetEnvironmentVariable("PROBE") == "1")
         {
             Probe.Dump(new Button { Content = "버튼" }, "Button");
