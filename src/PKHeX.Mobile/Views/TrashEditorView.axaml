@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             x:Class="PKHeX.Mobile.Views.TrashEditorView"
+             x:DataType="vm:TrashEditorViewModel">
+  <UserControl.Styles>
+    <!-- 좁은 화면: 거의 전체 화면 시트 / 넓은 화면: 가운데 창 -->
+    <Style Selector="Border#Sheet">
+      <Setter Property="Margin" Value="0,56,0,0" />
+      <Setter Property="CornerRadius" Value="24,24,0,0" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="v|ShellView.wide Border#Sheet">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Width" Value="560" />
+      <Setter Property="Height" Value="760" />
+      <Setter Property="MaxHeight" Value="{Binding $parent[v:ShellView].Bounds.Height}" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="BoxShadow" Value="0 12 40 0 #40000000" />
+    </Style>
+    <Style Selector="Button.glyph">
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.hex">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontFamily" Value="monospace" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.hex.zero">
+      <Setter Property="Foreground" Value="{DynamicResource Ink3}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="Sheet" Background="{DynamicResource Surface}" Padding="14,12,14,10">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="4,0,0,8">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Classes="h3" />
+          <TextBlock Text="{Binding BufferInfo}" Classes="caption" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="icon" Command="{Binding CloseCommand}">
+          <c:LineIcon Data="{StaticResource IconClose}" />
+        </Button>
+      </Grid>
+
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,10,*" Margin="0,10,0,0">
+        <Button Content="취소" Command="{Binding CloseCommand}" HorizontalAlignment="Stretch" />
+        <Button Grid.Column="2" Classes="primary" Command="{Binding SaveCommand}" HorizontalAlignment="Stretch">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LineIcon Data="{StaticResource IconCheck}" />
+            <TextBlock Text="저장" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="16" Margin="4,0,4,8">
+          <!-- 문자열 -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="문자열" Classes="label" />
+              <TextBlock Grid.Column="1" Text="{Binding TextLengthInfo}" Classes="caption" />
+            </Grid>
+            <TextBox x:Name="NameBox" Text="{Binding Text}" FontSize="17" />
+          </StackPanel>
+
+          <!-- 특수 문자 -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="특수 문자 · 누르면 끝에 넣어요" Classes="label" />
+            <ItemsControl ItemsSource="{Binding SpecialChars}" IsVisible="{Binding HasSpecialChars}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SpecialCharItem">
+                  <Button Classes="glyph" Content="{Binding Glyph}" ToolTip.Tip="{Binding Name}"
+                          Command="{Binding $parent[v:TrashEditorView].((vm:TrashEditorViewModel)DataContext).InsertCharCommand}"
+                          CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock IsVisible="{Binding ShowFaceNote}" Text="{Binding FaceNote}" Classes="caption" TextWrapping="Wrap" />
+            <TextBlock IsVisible="{Binding !HasSpecialChars}" Classes="caption" TextWrapping="Wrap"
+                       Text="이 세대는 정해진 특수 문자 목록이 없어요 (PC판과 같음). 아래 바이트를 직접 고칠 수 있어요." />
+          </StackPanel>
+
+          <!-- 바이트 -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="바이트 (16진) · 이름 뒤쪽이 숨은 바이트예요" Classes="label" />
+            <ItemsControl ItemsSource="{Binding Bytes}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ByteCell">
+                  <StackPanel Width="58" Margin="0,0,6,6" Spacing="1">
+                    <TextBlock Text="{Binding Label}" Classes="caption" FontSize="11" HorizontalAlignment="Center" />
+                    <TextBox Classes="hex" Classes.zero="{Binding IsZero}" MaxLength="2"
+                             Text="{Binding Hex, UpdateSourceTrigger=LostFocus}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- 트래시 레이어 -->
+          <Border Classes="soft" Padding="12" CornerRadius="16">
+            <StackPanel Spacing="8">
+              <TextBlock Text="트래시 레이어" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="고른 종·언어·세대의 이름을 이름 뒤 숨은 바이트에 깔아요. 게임에서 이름을 바꿨을 때 남는 흔적과 같아요." />
+              <c:FormGrid MinItemWidth="120" MaxColumns="3">
+                <StackPanel>
+                  <TextBlock Text="종" Classes="label" />
+                  <c:PickerField Title="트래시 레이어 · 종" ItemsSource="{Binding SpeciesList}" SelectedItem="{Binding LayerSpecies}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="언어" Classes="label" />
+                  <c:PickerField Title="트래시 레이어 · 언어" ItemsSource="{Binding LanguageList}" SelectedItem="{Binding LayerLanguage}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="세대" Classes="label" />
+                  <c:NumberBox Value="{Binding LayerGeneration}" Minimum="1" Maximum="9" />
+                </StackPanel>
+              </c:FormGrid>
+              <TextBlock Text="{Binding LayerPreview}" Classes="caption" FontFamily="monospace" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,8,*">
+                <Button Classes="tonal" Command="{Binding ApplyTrashCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconLayers}" />
+                    <TextBlock Text="트래시 적용" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Command="{Binding ClearTrashCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconTrash}" />
+                    <TextBlock Text="트래시 삭제" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap"
+                         IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -161,9 +161,12 @@
               </StackPanel>
               <StackPanel c:FormGrid.Full="True">
                 <TextBlock Text="닉네임" Classes="label" />
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto">
                   <TextBox Text="{Binding Nickname}" />
-                  <CheckBox Grid.Column="1" Content="별명" IsChecked="{Binding IsNicknamed}" Margin="10,0,0,0" />
+                  <Button Grid.Column="1" Classes="icon" Margin="6,0,0,0" ToolTip.Tip="특수 문자 · 숨은 바이트" Command="{Binding OpenTrashEditorCommand}" CommandParameter="Nickname">
+                    <TextBlock Text="Ω" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Button>
+                  <CheckBox Grid.Column="2" Content="별명" IsChecked="{Binding IsNicknamed}" Margin="10,0,0,0" />
                 </Grid>
               </StackPanel>
               <StackPanel IsVisible="{Binding HasNature}">
@@ -403,7 +406,12 @@
             <c:FormGrid MinItemWidth="128" MaxColumns="3">
               <StackPanel>
                 <TextBlock Text="어버이 이름" Classes="label" />
-                <TextBox Text="{Binding OriginalTrainer}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding OriginalTrainer}" />
+                  <Button Grid.Column="1" Classes="icon" Margin="6,0,0,0" ToolTip.Tip="특수 문자 · 숨은 바이트" Command="{Binding OpenTrashEditorCommand}" CommandParameter="OriginalTrainer">
+                    <TextBlock Text="Ω" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Button>
+                </Grid>
               </StackPanel>
               <StackPanel IsVisible="{Binding HasOTGender}">
                 <TextBlock Text="어버이 성별" Classes="label" />
@@ -520,7 +528,12 @@
               <c:FormGrid MinItemWidth="128" MaxColumns="2">
                 <StackPanel>
                   <TextBlock Text="소유자 이름" Classes="label" />
-                  <TextBox Text="{Binding HandlerName}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding HandlerName}" />
+                    <Button Grid.Column="1" Classes="icon" Margin="6,0,0,0" ToolTip.Tip="특수 문자 · 숨은 바이트" Command="{Binding OpenTrashEditorCommand}" CommandParameter="Handler">
+                    <TextBlock Text="Ω" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Button>
+                  </Grid>
                 </StackPanel>
                 <StackPanel>
                   <TextBlock Text="소유자 친밀도" Classes="label" />

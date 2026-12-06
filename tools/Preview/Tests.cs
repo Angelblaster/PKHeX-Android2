@@ -17,6 +17,8 @@ using PKHeX.Mobile.ViewModels;
 ///   ENCTEST=1  게임별 만남 검색 → 생성 → 적법성 / 불일치
 ///   BOXTEST=1  박스 편집 위치(원래 칸에 저장)·옮기기·빈 칸 넣기
 ///   HAXTEST=1  PKHaX 모드: 확인 창(취소/켜기), 전체 목록, 특성·폼 자유 입력, 실수치 직접 입력 → 파티 저장 유지, 가방 한도
+///   ALMTRTEST=1 적법화할 때 어버이·언어 유지 (다른 버전 만남, 3세대 일본판 데오키시스, 박스 적법화)
+///   TRASHTEST=1 특수 문자 · 숨은 바이트 편집 창
 ///   GENDERTEST=1 불가능한 성별 고르기·종 바꾸기·PID/이로치 다시 뽑기가 멈추지 않는지 (예전엔 무한 반복 → 앱 멈춤)
 /// </summary>
 public static class Tests
@@ -42,6 +44,8 @@ public static class Tests
         if (On("BOXTEST")) { await BoxTest(); return true; }
         if (On("GENDERTEST")) { await GenderTest(); return true; }
         if (On("HAXTEST")) { await HaXTest(); return true; }
+        if (On("ALMTRTEST")) { await AlmTrainerTest(); return true; }
+        if (On("TRASHTEST")) { await TrashTest(); return true; }
         return false;
     }
 
@@ -195,6 +199,173 @@ public static class Tests
         Run("9세대 코일 안내", () => ed.GenderHint == "성별이 없는 포켓몬" && !ed.CanBeMale && ed.CanBeGenderless, () => ed.GenderHint);
 
         Console.WriteLine(fail == 0 ? "GENDERTEST 모두 통과" : $"GENDERTEST 실패 {fail}개");
+    }
+
+    private static async Task AlmTrainerTest()
+    {
+        var vm = await NewVm();
+        int fail = 0;
+        void Check(string name, bool ok, string detail = "")
+        {
+            if (!ok) fail++;
+            Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {name}{(detail.Length > 0 ? " — " + detail : "")}");
+        }
+        static string Desc(PKM r) => $"OT={r.OriginalTrainerName} 성별={r.OriginalTrainerGender} ID32={r.ID32} 언어={(LanguageID)r.Language} 버전={r.Version} 적법={new LegalityAnalysis(r).Valid}";
+
+        // 망가뜨린 포켓몬: 다른 어버이·언어 + 만난 레벨/장소 엉망
+        static PKM Broken(SaveFile sav, string set, LanguageID lang, string ot, uint id32, byte otGender)
+        {
+            var pk = sav.GetLegalFromSet(new ShowdownSet(set)).Created;
+            pk.Language = (int)lang;
+            pk.OriginalTrainerName = ot;
+            pk.ID32 = id32;
+            pk.OriginalTrainerGender = otGender;
+            pk.MetLevel = 1; pk.MetLocation = 0;
+            return pk;
+        }
+
+        var cases = new (GameVersion Ver, LanguageID SaveLang, string Set, LanguageID Lang, string Ot, uint Id, byte G)[]
+        {
+            (GameVersion.AS, LanguageID.Korean, "Kangaskhan @ Kangaskhanite\n- Return\n- Earthquake", LanguageID.Korean, "앤젤", 1234 | (5678u << 16), 1),
+            (GameVersion.SL, LanguageID.Korean, "Garchomp\n- Earthquake", LanguageID.Japanese, "エンジェル", 3_456_789_012u, 1),
+            (GameVersion.E, LanguageID.Japanese, "Deoxys\n- Psycho Boost", LanguageID.Japanese, "エンジェル", 11111 | (22222u << 16), 1),
+            (GameVersion.FR, LanguageID.Japanese, "Deoxys-Attack\n- Psycho Boost", LanguageID.Japanese, "エンジェル", 11111 | (22222u << 16), 0),
+            (GameVersion.E, LanguageID.English, "Rayquaza\n- Fly", LanguageID.Japanese, "レックウ", 33333 | (44444u << 16), 0),
+            (GameVersion.SW, LanguageID.English, "Zacian\n- Behemoth Blade", LanguageID.German, "Engel", 777_777_777u, 0),
+        };
+        foreach (var c in cases)
+        {
+            var sav = BlankSaveFile.Get(c.Ver, "ANGEL", c.SaveLang);
+            vm.SetSave(sav, null, c.Ver.ToString());
+            var pk = Broken(sav, c.Set, c.Lang, c.Ot, c.Id, c.G);
+            var before = Desc(pk);
+            var (r, outcome) = AlmService.Legalize(sav, pk);
+            var la = new LegalityAnalysis(r);
+            bool kept = r.OriginalTrainerName == pk.OriginalTrainerName && r.Language == pk.Language && r.ID32 == pk.ID32 && r.OriginalTrainerGender == pk.OriginalTrainerGender;
+            Check($"[{c.Ver}] {c.Set.Split('\n')[0]} {c.Lang} → 어버이·언어 유지 + 적법", la.Valid && kept && outcome == LegalizeOutcome.KeptTrainer, Desc(r) + $" ({outcome})");
+            if (!la.Valid) Console.WriteLine("     " + la.Report().Replace("\n", " / "));
+        }
+
+        // 지킬 정보가 없으면 기본 방식
+        {
+            var sav = BlankSaveFile.Get(GameVersion.SL, "ANGEL", LanguageID.Korean);
+            var pk = Broken(sav, "Pikachu\n- Thunderbolt", LanguageID.Korean, "", 1, 0);
+            var (r, outcome) = AlmService.Legalize(sav, pk);
+            Check("어버이 이름이 비어 있으면 기본 방식", outcome == LegalizeOutcome.Default && new LegalityAnalysis(r).Valid, Desc(r));
+        }
+
+        // 편집기 적법화 버튼
+        {
+            var sav = BlankSaveFile.Get(GameVersion.AS, "ANGEL", LanguageID.Korean);
+            vm.SetSave(sav, null, "as");
+            var pk = Broken(sav, "Kangaskhan @ Kangaskhanite\n- Return", LanguageID.Korean, "앤젤", 4321, 1);
+            vm.Editor.Load(pk);
+            vm.Editor.LegalizeCommand.Execute(null);
+            for (int i = 0; i < 400 && vm.Editor.IsBusy; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(50); }
+            Dispatcher.UIThread.RunJobs();
+            var e = vm.Editor.Entity;
+            Check("편집기 적법화 → 어버이·언어 유지", e.OriginalTrainerName == "앤젤" && e.Language == (int)LanguageID.Korean && e.TID16 == 4321 && new LegalityAnalysis(e).Valid, Desc(e) + $" 알림='{vm.ToastMessage}'");
+        }
+
+        // 박스 적법화
+        {
+            var sav = BlankSaveFile.Get(GameVersion.SL, "ANGEL", LanguageID.Korean);
+            vm.SetSave(sav, null, "sl");
+            var a = Broken(sav, "Garchomp\n- Earthquake", LanguageID.Korean, "앤젤", 123_456u, 1);
+            var b = Broken(sav, "Pikachu\n- Thunderbolt", LanguageID.French, "Ange", 654_321u, 0);
+            sav.SetBoxSlotAtIndex(a, 0, 0);
+            sav.SetBoxSlotAtIndex(b, 0, 1);
+            var (n, fb) = AlmService.LegalizeBox(sav, 0);
+            var ra = sav.GetBoxSlotAtIndex(0, 0); var rb = sav.GetBoxSlotAtIndex(0, 1);
+            Check("박스 적법화 2마리 · 어버이·언어 유지", n == 2 && fb == 0 && ra.OriginalTrainerName == "앤젤" && rb.OriginalTrainerName == "Ange" && rb.Language == (int)LanguageID.French
+                && new LegalityAnalysis(ra).Valid && new LegalityAnalysis(rb).Valid, $"{n}/{fb} · {Desc(ra)} · {Desc(rb)}");
+        }
+
+        Console.WriteLine(fail == 0 ? "ALMTRTEST 모두 통과" : $"ALMTRTEST 실패 {fail}개");
+    }
+
+    private static async Task TrashTest()
+    {
+        var vm = await NewVm();
+        int fail = 0;
+        void Check(string name, bool ok, string detail = "")
+        {
+            if (!ok) fail++;
+            Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {name}{(detail.Length > 0 ? " — " + detail : "")}");
+        }
+        static string Hex(ReadOnlySpan<byte> d) => string.Join(' ', d.ToArray().Select(b => b.ToString("X2")));
+
+        foreach (var ver in new[] { GameVersion.SL, GameVersion.X, GameVersion.B, GameVersion.E })
+        {
+            var sav = BlankSaveFile.Get(ver, "ANGEL", LanguageID.English);
+            vm.SetSave(sav, null, ver.ToString());
+            var ed = vm.Editor;
+            ed.Load(sav.GetLegalFromSet(new ShowdownSet("Pikachu\n- Thunderbolt")).Created);
+            ed.Nickname = "Pika";
+
+            ed.OpenTrashEditorCommand.Execute("Nickname");
+            var te = vm.TrashEditor;
+            Check($"[{ver}] Ω 버튼 → 편집 창", te is not null && te.Text == "Pika", te?.Text ?? "(없음)");
+            if (te is null) continue;
+            Check($"[{ver}] 바이트 칸 = 버퍼 크기", te.Bytes.Count == ed.Entity.NicknameTrash.Length, $"{te.Bytes.Count}");
+
+            if (te.HasSpecialChars)
+            {
+                var star = te.SpecialChars.First(c => c.Glyph == "★");
+                te.InsertCharCommand.Execute(star);
+                Check($"[{ver}] ★ 넣기 (화면엔 ★)", te.Text == "Pika★", te.Text);
+                te.SaveCommand.Execute(null);
+                var raw = ed.Entity.Nickname;
+                Check($"[{ver}] 저장 → 닫힘 + 포켓몬에 들어감", vm.TrashEditor is null && raw.Length == 5 && raw.StartsWith("Pika"), $"마지막 글자 U+{(int)raw[^1]:X4}");
+                ed.OpenTrashEditorCommand.Execute("Nickname");
+                Check($"[{ver}] 편집기 닉네임 칸에도 ★ 로 보임", ed.Nickname == "Pika★" && ed.Title.StartsWith("Pika★"), ed.Nickname);
+                ed.Nickname = "Ab♂";
+                Check($"[{ver}] 닉네임 칸에 ♂ 입력 → 게임 코드로 저장", ed.Entity.Nickname.Length == 3 && ed.Nickname == "Ab♂", $"U+{(int)ed.Entity.Nickname[^1]:X4}");
+                ed.Nickname = "Pika★";
+                Check($"[{ver}] 다시 열면 ★ 로 보임", vm.TrashEditor?.Text == "Pika★", vm.TrashEditor?.Text ?? "");
+                te = vm.TrashEditor!;
+            }
+            else
+            {
+                Check($"[{ver}] 특수 문자 목록 없음 (PC판과 같음)", true);
+            }
+
+            // 바이트 직접 고치기 → 문자열 바뀜
+            var first = te.Bytes[0].Hex;
+            var newFirst = ver == GameVersion.E ? "C1" : "51"; // Gen3: 'G'=C1? / UTF16: 'Q'
+            te.Bytes[0].Hex = newFirst;
+            Check($"[{ver}] 바이트 0 수정 → 문자열 첫 글자 바뀜", te.Text.Length > 0 && te.Text[0] != 'P', $"{first}→{newFirst} = '{te.Text}'");
+            te.Bytes[0].Hex = "zz";
+            Check($"[{ver}] 잘못된 16진은 무시", te.Bytes[0].Hex == newFirst);
+
+            // 트래시 적용/삭제
+            te.Text = "A";
+            te.LayerSpecies = te.SpeciesList.First(z => z.Value == (int)Species.Bulbasaur);
+            te.ApplyTrashCommand.Execute(null);
+            var afterApply = te.Bytes.Select(b => b.Value).ToArray();
+            Check($"[{ver}] 트래시 적용 → 이름은 그대로, 뒤에 레이어", te.Text == "A" && afterApply.Skip(2).Any(b => b != 0 && b != 0xFF), $"{Hex(afterApply)} · {te.Message}");
+            te.ClearTrashCommand.Execute(null);
+            var afterClear = te.Bytes.Select(b => b.Value).ToArray();
+            int nameBytes = ver switch { GameVersion.E => 2, GameVersion.B => 4, _ => 2 }; // 이름 + 종료 문자
+            Check($"[{ver}] 트래시 삭제 → 이름 뒤 모두 0", te.Text == "A" && afterClear.Skip(nameBytes).All(b => b == 0), Hex(afterClear));
+            te.CloseCommand.Execute(null);
+            Check($"[{ver}] 취소하면 포켓몬은 그대로", ed.Entity.Nickname != "A");
+
+            // 어버이 · 소유자
+            ed.OpenTrashEditorCommand.Execute("OriginalTrainer");
+            Check($"[{ver}] 어버이 이름 편집 창", vm.TrashEditor?.Title.Contains("어버이") == true && vm.TrashEditor.Text == ed.OriginalTrainer, vm.TrashEditor?.Text ?? "");
+            Check($"[{ver}] 뒤로 가기로 닫힘", vm.HandleBack() && vm.TrashEditor is null);
+        }
+
+        // 3세대 일본판 어버이 숨은 바이트 규칙 도우미
+        {
+            var pk = new PK3 { Species = 25, Language = (int)LanguageID.Japanese };
+            pk.OriginalTrainerName = "エンジ";
+            AlmService.FixGen3JapaneseTrainerTrash(pk);
+            Check("3세대 일본판 어버이 바이트 = 이름 · FF 로 6번째까지 · 0", Hex(pk.OriginalTrainerTrash) == "54 7E 8D FF FF FF 00", Hex(pk.OriginalTrainerTrash));
+        }
+
+        Console.WriteLine(fail == 0 ? "TRASHTEST 모두 통과" : $"TRASHTEST 실패 {fail}개");
     }
 
     private static async Task HaXTest()

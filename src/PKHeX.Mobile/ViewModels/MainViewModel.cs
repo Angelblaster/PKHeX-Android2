@@ -348,6 +348,18 @@ public sealed partial class MainViewModel : ViewModelBase
         Picker = picker;
     }
 
+    // ───────── 특수 문자 편집 창 ─────────
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTrashEditor))]
+    private TrashEditorViewModel? _trashEditor;
+    public bool HasTrashEditor => TrashEditor is not null;
+
+    public void ShowTrashEditor(TrashEditorViewModel vm)
+    {
+        vm.Closed += () => { if (ReferenceEquals(TrashEditor, vm)) TrashEditor = null; };
+        TrashEditor = vm;
+    }
+
     // ───────── 확인 창 ─────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasConfirm))]
@@ -367,6 +379,7 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         if (Confirm is { } c) { c.CancelCommand.Execute(null); return true; }
         if (Picker is { } p) { p.CloseCommand.Execute(null); return true; }
+        if (TrashEditor is { } te) { te.CloseCommand.Execute(null); return true; }
         if (IsSaveMenuOpen || IsNewSaveOpen) { CloseSheets(); return true; }
         if (Box.MoveMode) { Box.MoveMode = false; return true; }
         if (CanGoBack) { GoBack(); return true; }
