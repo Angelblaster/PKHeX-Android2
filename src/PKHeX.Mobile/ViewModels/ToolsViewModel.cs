@@ -112,10 +112,12 @@ public sealed partial class ToolsViewModel(MainViewModel main) : ViewModelBase
         try
         {
             int box = main.Box.CurrentBox;
-            var count = await Task.Run(() => sav.LegalizeBox(box));
-            main.MarkDirty();
+            var (count, fallback) = await Task.Run(() => AlmService.LegalizeBox(sav, box));
+            if (count > 0) main.MarkDirty();
             main.Box.Refresh();
-            main.Toast(count > 0 ? $"{count}마리를 적법화했어요." : "적법화가 필요한 포켓몬이 없어요.");
+            main.Toast(count == 0 ? "적법화가 필요한 포켓몬이 없어요."
+                : fallback == 0 ? $"{count}마리를 적법화했어요. (어버이·언어 그대로)"
+                : $"{count}마리를 적법화했어요. 그중 {fallback}마리는 어버이·언어를 지킬 수 없어 기본 트레이너로 만들었어요.");
         }
         catch (MissingMethodException)
         {

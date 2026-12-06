@@ -208,6 +208,12 @@
       </Border>
     </Panel>
 
+    <!-- ───── 특수 문자 편집 창 ───── -->
+    <Panel IsVisible="{Binding HasTrashEditor}">
+      <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding TrashEditor.CloseCommand}" Cursor="Arrow" />
+      <v:TrashEditorView DataContext="{Binding TrashEditor}" />
+    </Panel>
+
     <!-- ───── 고르기 창 ───── -->
     <Panel IsVisible="{Binding HasPicker}">
       <Button Classes="plain" Background="{DynamicResource Scrim}" Command="{Binding Picker.CloseCommand}" Cursor="Arrow" />

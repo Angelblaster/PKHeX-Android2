@@ -159,6 +159,14 @@ Dispatcher.UIThread.Post(async () =>
         await Shot("fold_longname", FW, FH, vm => { vm.Box.ShowParty = true; vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 1; vm.MarkDirty(); }, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_longname_home", FW, FH, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_gender", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 3); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.IsGenderless = true; }, useSav: gsav);
+        var xsav = BlankSaveFile.Get(GameVersion.X, "Angel", LanguageID.English);
+        { var px = xsav.GetLegalFromSet(new ShowdownSet("Pikachu\n- Thunderbolt")).Created; px.SetNickname("Pika\uE094\uE08E"); xsav.SetBoxSlotAtIndex(px, 0, 0); }
+        void OpenTrash(MainViewModel vm) { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.OpenTrashEditorCommand.Execute("Nickname"); }
+        await Shot("fold_omega", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 0; }, useSav: xsav, fileName: "Pokemon X.sav");
+        await Shot("fold_trash", FW, FH, OpenTrash, useSav: xsav, fileName: "Pokemon X.sav");
+        await Shot("fold_trash_layer", FW, FH, vm => { OpenTrash(vm); var t = vm.TrashEditor!; t.LayerSpecies = t.SpeciesList.First(z => z.Value == 1); t.ApplyTrashCommand.Execute(null); }, useSav: xsav, fileName: "Pokemon X.sav");
+        await Shot("s8u_trash", TW, TH, OpenTrash, useSav: xsav, fileName: "Pokemon X.sav");
+        await Shot("fold_trash_dark", FW, FH, OpenTrash, ThemeVariant.Dark, useSav: xsav, fileName: "Pokemon X.sav");
         static void HaXOn(MainViewModel vm) { vm.IsHaX = true; vm.Confirm?.OkCommand.Execute(null); }
         await Shot("fold_hax_confirm", FW, FH, vm => { vm.Navigate(Screen.Settings); vm.IsHaX = true; });
         await Shot("fold_hax_settings", FW, FH, vm => { HaXOn(vm); vm.Navigate(Screen.Settings); vm.Toast("PKHaX 모드를 켰어요.", true); vm.ToastMessage = null; });

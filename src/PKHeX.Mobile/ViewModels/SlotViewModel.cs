@@ -37,7 +37,7 @@ public sealed partial class SlotViewModel(int index) : ViewModelBase
             if (Entity is not { Species: not 0 } pk) return "";
             var species = pk.Species < GameInfo.Strings.specieslist.Length ? GameInfo.Strings.specieslist[pk.Species] : $"#{pk.Species}";
             if (pk.IsEgg) return $"{species}의 알";
-            var name = pk.IsNicknamed ? $"{pk.Nickname} ({species})" : species;
+            var name = pk.IsNicknamed ? $"{TrashEditorViewModel.Display(pk.Nickname, pk.Context)} ({species})" : species;
             return $"{name} Lv.{pk.CurrentLevel}";
         }
     }

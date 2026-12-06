@@ -45,8 +45,8 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public string HandlerName
     {
-        get => _pk.HandlingTrainerName;
-        set { if (_loading || value == _pk.HandlingTrainerName) return; _pk.HandlingTrainerName = value; Touch(nameof(HandlerName)); }
+        get => Shown(_pk.HandlingTrainerName);
+        set { value = Stored(value); if (_loading || value == _pk.HandlingTrainerName) return; _pk.HandlingTrainerName = value; Touch(nameof(HandlerName)); }
     }
 
     public int HandlerFriendship
@@ -368,7 +368,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     public Bitmap? ItemSprite => SpriteProvider.GetItem(_pk.HeldItem, _pk.Context);
     public Bitmap? BallSprite => _pk.Species == 0 ? null : SpriteProvider.GetBall(_pk.Ball);
     public Bitmap? ShinyIcon => SpriteProvider.ShinyStar;
-    public string Title => _pk.Species == 0 ? "빈 칸" : $"{(_pk.IsNicknamed ? _pk.Nickname : GameInfo.Strings.specieslist[_pk.Species])}  Lv.{_pk.CurrentLevel}";
+    public string Title => _pk.Species == 0 ? "빈 칸" : $"{(_pk.IsNicknamed ? Shown(_pk.Nickname) : GameInfo.Strings.specieslist[_pk.Species])}  Lv.{_pk.CurrentLevel}";
     public string FormatInfo => $"{_pk.GetType().Name} · {PKHeXRuntime.GetVersionName(_pk.Version)}";
 
     [ObservableProperty]
@@ -438,9 +438,10 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public string Nickname
     {
-        get => _pk.Nickname;
+        get => Shown(_pk.Nickname);
         set
         {
+            value = Stored(value);
             if (_loading || value == _pk.Nickname)
                 return;
             _pk.SetNickname(value);
@@ -1130,9 +1131,10 @@ public sealed partial class EditorViewModel : ViewModelBase
     // ───────── 트레이너 / 만난 곳 ─────────
     public string OriginalTrainer
     {
-        get => _pk.OriginalTrainerName;
+        get => Shown(_pk.OriginalTrainerName);
         set
         {
+            value = Stored(value);
             if (_loading || value == _pk.OriginalTrainerName) return;
             _pk.OriginalTrainerName = value;
             Touch(nameof(OriginalTrainer));
@@ -1212,6 +1214,30 @@ public sealed partial class EditorViewModel : ViewModelBase
         RefreshDerived();
     }
 
+    // ───────── 특수 문자 · 숨은 바이트 (PC판 Ctrl+클릭) ─────────
+    // 5~7세대 이름 속 특수 문자는 게임 내부 코드라 그대로는 깨져 보여요 → 화면용 기호로 바꿔 보여 주고, 넣을 땐 되돌려요
+    private string Shown(string raw) => TrashEditorViewModel.Display(raw, _pk.Context);
+    private string Stored(string shown) => TrashEditorViewModel.Raw(shown, _pk.Context);
+
+    [RelayCommand]
+    private void OpenTrashEditor(string? field)
+    {
+        if (_pk.Species == 0 || !Enum.TryParse<NameField>(field, out var f)) return;
+        var vm = new TrashEditorViewModel(_pk, f);
+        vm.Saved += which =>
+        {
+            switch (which)
+            {
+                case NameField.Nickname: Touch(nameof(Nickname), nameof(IsNicknamed), nameof(SpeciesName), nameof(Title)); break;
+                case NameField.OriginalTrainer: Touch(nameof(OriginalTrainer)); break;
+                default: Touch(nameof(HandlerName)); break;
+            }
+            ScheduleLegality();
+            _main.Toast("특수 문자·숨은 바이트를 저장했어요.");
+        };
+        _main.ShowTrashEditor(vm);
+    }
+
     // ───────── ALM ─────────
     [RelayCommand]
     private async Task Legalize()
@@ -1222,10 +1248,14 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             ITrainerInfo tr = Sav ?? TrainerSettings.GetSavedTrainerData(_pk.Context);
             var src = _pk.Clone();
-            var result = await Task.Run(() => tr.Legalize(src));
+            var (result, outcome) = await Task.Run(() => AlmService.Legalize(tr, src));
             Load(result);
             IsModified = true;
-            _main.Toast(new LegalityAnalysis(result).Valid ? "ALM 적법화 완료!" : "적법화를 시도했지만 아직 부적법 항목이 있어요.");
+            bool valid = new LegalityAnalysis(result).Valid;
+            _main.Toast(!valid ? "적법화를 시도했지만 아직 부적법 항목이 있어요."
+                : outcome == LegalizeOutcome.KeptTrainer ? "ALM 적법화 완료! 어버이·언어는 그대로예요."
+                : outcome == LegalizeOutcome.Default ? "ALM 적법화 완료!"
+                : "ALM 적법화 완료! 다만 이 조합으로는 어버이·언어를 지킬 수 없어 기본 트레이너로 만들었어요.");
         }
         catch (MissingMethodException)
         {
