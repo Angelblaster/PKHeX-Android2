@@ -17,7 +17,7 @@ public sealed partial class ToolsViewModel(MainViewModel main) : ViewModelBase
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _progress = "";
 
-    public string AppVersion => "PKHeX Mobile 2 · " + (typeof(ToolsViewModel).Assembly
+    public string AppVersion => "PKHeX 모바일 · " + (typeof(ToolsViewModel).Assembly
         .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0] ?? "?");
     public string AlmVersion => $"ALM {typeof(APILegality).Assembly.GetName().Version} · PKHeX.Core {typeof(SaveFile).Assembly.GetName().Version}";

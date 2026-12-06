@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:PKHeX.Mobile.Controls">
   <!--
-    PKHeX Mobile 2 컨트롤 모양.
+    PKHeX 모바일 컨트롤 모양.
     둥근 카드(18) · 둥근 입력칸(12) · 알약 모양 칩. 손가락으로 누르기 쉽게 최소 높이 40~44.
   -->
   <Styles.Resources>

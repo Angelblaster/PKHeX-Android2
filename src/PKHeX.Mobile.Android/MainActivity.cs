@@ -5,7 +5,7 @@ using Avalonia.Android;
 namespace PKHeX.Mobile.Android;
 
 [Activity(
-    Label = "PKHeX Mobile 2",
+    Label = "PKHeX 모바일",
     Theme = "@style/PkTheme",
     Icon = "@drawable/icon",
     MainLauncher = true,

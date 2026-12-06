@@ -213,7 +213,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <TextBlock Text="PKHeX Mobile 2 는 비공식 팬 프로젝트예요. 본인이 가진 게임과 세이브에만 써 주세요." Classes="caption"
+      <TextBlock Text="PKHeX 모바일은 비공식 팬 프로젝트예요. 본인이 가진 게임과 세이브에만 써 주세요." Classes="caption"
                  HorizontalAlignment="Center" TextAlignment="Center" Margin="10,6" />
     </StackPanel>
   </ScrollViewer>

@@ -68,17 +68,23 @@ PKHeXRuntime.OnSaveLoaded(gsav);
 var gdex = gsav.GenerateLivingDex(gsav.Personal, new LivingDexConfig { TransferVersion = GameVersion.GD }).Take(20).ToList();
 for (int i = 0; i < gdex.Count; i++) gsav.SetBoxSlotAtIndex(gdex[i], 0, i);
 PKHeXRuntime.OnSaveLoaded(sav);
+const string LongGoldName = "Pokemon - Gold Version (K) (Playable Original) (All Text Translated).sav";
+// 실제 파일처럼 다시 읽어 봄 (버전이 GS 묶음으로 나옴). 빈 한국어 세이브라 못 읽으면 그냥 원래 것으로
+var gsavFile = SaveUtil.GetSaveFile(gsav.Write(), LongGoldName) ?? gsav;
+Console.WriteLine($"long-name save: {gsavFile.GetType().Name} version={gsavFile.Version}");
+gsavFile.SetPartySlotAtIndex(gsavFile.GetBoxSlotAtIndex(0, 2), 0);
+PKHeXRuntime.OnSaveLoaded(sav);
 
 var only = Environment.GetEnvironmentVariable("ONLY")?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 bool Want(string n) => only is null || only.Contains(n) || only.Any(o => o.EndsWith('*') && n.StartsWith(o[..^1]));
 
-async Task Shot(string name, double w, double h, Action<MainViewModel>? setup = null, ThemeVariant? theme = null, SaveFile? useSav = null, bool noSave = false)
+async Task Shot(string name, double w, double h, Action<MainViewModel>? setup = null, ThemeVariant? theme = null, SaveFile? useSav = null, bool noSave = false, string? fileName = null)
 {
     if (!Want(name)) return;
     var vm = new MainViewModel();
     while (!vm.IsReady) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
     if (!noSave)
-        vm.SetSave(useSav ?? sav, null, useSav is null ? "main" : "Pokemon - Gold.sav");
+        vm.SetSave(useSav ?? sav, null, fileName ?? (useSav is null ? "main" : "Pokemon - Gold.sav"));
     Application.Current!.RequestedThemeVariant = theme ?? ThemeVariant.Light;
     var window = new Window { Width = w, Height = h, Content = new ShellView(), DataContext = vm };
     window.Show();
@@ -150,6 +156,8 @@ Dispatcher.UIThread.Post(async () =>
         await Shot("fold_menu", FW, FH, vm => vm.IsSaveMenuOpen = true);
         await Shot("fold_newsave", FW, FH, vm => vm.IsNewSaveOpen = true);
         await Shot("fold_confirm", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 1); _ = vm.Box.DeleteSelectedCommand.ExecuteAsync(null); });
+        await Shot("fold_longname", FW, FH, vm => { vm.Box.ShowParty = true; vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 1; vm.MarkDirty(); }, useSav: gsavFile, fileName: LongGoldName);
+        await Shot("fold_longname_home", FW, FH, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_box_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 4); }, ThemeVariant.Dark);
         await Shot("fold_editor_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); }, ThemeVariant.Dark);
         await Shot("fold_home_dark", FW, FH, theme: ThemeVariant.Dark);

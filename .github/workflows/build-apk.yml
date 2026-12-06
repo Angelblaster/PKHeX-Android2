@@ -1,4 +1,4 @@
-name: Build APK (PKHeX Mobile 2)
+name: Build APK (PKHeX 모바일)
 
 on:
   push:
@@ -107,4 +107,4 @@ jobs:
         with:
           files: dist/*.apk
           body: |
-            PKHeX Mobile 2 (새 UI) · PKHeX ${{ steps.ver.outputs.pkhex }} · PKHeX-Plugins(ALM/LiveHeX) ${{ steps.ver.outputs.plugins }}
+            PKHeX 모바일 (새 UI) · PKHeX ${{ steps.ver.outputs.pkhex }} · PKHeX-Plugins(ALM/LiveHeX) ${{ steps.ver.outputs.plugins }}

@@ -107,11 +107,11 @@
                 <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{Binding Line1}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Border Classes="badge good" Padding="6,1" IsVisible="{Binding IsLegal}"><TextBlock Text="적법" FontSize="10.5" /></Border>
-                    <Border Classes="badge bad" Padding="6,1" IsVisible="{Binding !IsLegal}"><TextBlock Text="부적법" FontSize="10.5" /></Border>
-                    <TextBlock Text="{Binding Line2}" FontSize="11" Classes="faint" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Classes="badge good" Padding="6,1" Margin="0,0,6,0" IsVisible="{Binding IsLegal}"><TextBlock Text="적법" FontSize="10.5" /></Border>
+                    <Border Classes="badge bad" Padding="6,1" Margin="0,0,6,0" IsVisible="{Binding !IsLegal}"><TextBlock Text="부적법" FontSize="10.5" /></Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Line2}" FontSize="11" Classes="faint" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </Grid>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                   <Button Classes="icon" Width="38" Height="38" MinHeight="38" Background="{DynamicResource Surface2}" Command="{Binding OpenCommand}" ToolTip.Tip="편집기로">

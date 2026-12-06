@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
-    PKHeX Mobile 2 색 체계 "바닷바람"
+    PKHeX 모바일 색 체계 "바닷바람"
     - 기본: 깊은 청록(Primary) + 산호색(Accent)
     - 상태: 적법 초록, 부적법 빨강, 이로치 금색
     라이트/다크 모두 같은 이름으로 써서 화면 코드에서는 이름만 쓰면 돼요.

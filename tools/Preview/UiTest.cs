@@ -38,6 +38,10 @@ public static class UiTest
         window.Show();
         await Pump();
         Check("좁은 화면 = Compact", vm.Layout == LayoutMode.Compact);
+        Check("홈 제목 = PKHeX 모바일", vm.ScreenTitle == "PKHeX 모바일", vm.ScreenTitle);
+        var gs = PKHeX.Mobile.Services.PKHeXRuntime.GetVersionName(GameVersion.GS);
+        var sv = PKHeX.Mobile.Services.PKHeXRuntime.GetVersionName(GameVersion.SV);
+        Check("게임 묶음 이름 GS / SV", gs == "금·은" && sv == "스칼렛·바이올렛", $"GS={gs}, SV={sv}, DP={PKHeX.Mobile.Services.PKHeXRuntime.GetVersionName(GameVersion.DP)}, HGSS={PKHeX.Mobile.Services.PKHeXRuntime.GetVersionName(GameVersion.HGSS)}, FRLG={PKHeX.Mobile.Services.PKHeXRuntime.GetVersionName(GameVersion.FRLG)}");
 
         // 박스 → 칸 두 번 누르기 → 편집기
         vm.Navigate(Screen.Box);

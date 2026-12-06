@@ -48,7 +48,7 @@
             <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
               <Image Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="44" Height="44" />
               <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                <TextBlock Text="PKHeX Mobile 2" Classes="h3" />
+                <TextBlock Text="PKHeX 모바일" Classes="h3" />
                 <TextBlock Text="{Binding Tools.AppVersion}" Classes="caption" />
               </StackPanel>
             </Grid>

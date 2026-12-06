@@ -14,10 +14,10 @@
               <Border Classes="iconChip" Background="{DynamicResource GoodSoft}"><c:LineIcon Data="{StaticResource IconLive}" Foreground="{DynamicResource Good}" /></Border>
               <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
                 <TextBlock Text="게임에 접속" Classes="h3" />
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Ellipse Width="8" Height="8" Fill="{Binding StatusColor, Converter={x:Static c:HexBrushConverter.Instance}}" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding Status}" Classes="caption" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*">
+                  <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding StatusColor, Converter={x:Static c:HexBrushConverter.Instance}}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </Grid>
               </StackPanel>
             </Grid>
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />

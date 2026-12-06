@@ -1,9 +1,9 @@
-# PKHeX Mobile 2 (안드로이드)
+# PKHeX 모바일 (안드로이드)
 
 [PKHeX Mobile](https://github.com/Angelblaster/PKHeX-Android)의 기능(세이브 편집 · ALM 자동 적법화 · LiveHeX)을 그대로 쓰면서,
 **화면(UI)을 처음부터 새로 만든** 두 번째 버전이에요. 두 앱은 패키지 이름이 달라서 한 기기에 같이 설치할 수 있어요.
 
-- 패키지: `io.github.angelblaster.pkhexmobile2` · 앱 이름 **PKHeX Mobile 2**
+- 앱 이름 **PKHeX 모바일** · 패키지 `io.github.angelblaster.pkhexmobile2` (저장소 PKHeX-Android2)
 - 기반: [kwsch/PKHeX](https://github.com/kwsch/PKHeX) `PKHeX.Core` + [santacrab2/PKHeX-Plugins](https://github.com/santacrab2/PKHeX-Plugins) `AutoMod`·`Injection`
 - UI: Avalonia 12 (Fluent2 위에 직접 만든 테마·컨트롤), 글꼴 SUIT
 
@@ -47,7 +47,7 @@
 ## 빌드
 
 ### GitHub Actions (권장)
-`Build APK (PKHeX Mobile 2)` 워크플로가 main 에 푸시할 때마다 APK 를 만들어 **Actions → 실행 결과 → Artifacts** 에 올려요.
+`Build APK (PKHeX 모바일)` 워크플로가 main 에 푸시할 때마다 APK 를 만들어 **Actions → 실행 결과 → Artifacts** 에 올려요.
 - **수동 실행**(Run workflow)에서 `bleeding_edge` 를 켜면 PKHeX / PKHeX-Plugins 최신 master 로 빌드해요.
 - 버전: 루트 `VERSION` (지금 `1.0`) + Actions 실행 번호 → `PKHeX-Mobile2-1.0.N.apk`
 - `v1.0.0` 같은 태그를 푸시하면 Releases 에 APK 가 붙어요.

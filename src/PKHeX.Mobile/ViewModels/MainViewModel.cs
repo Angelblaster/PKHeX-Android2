@@ -133,7 +133,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool HasSave => Sav is not null;
     public bool NoSave => Sav is null;
     public string SaveTitle => Sav is null ? "세이브 없음" : _sourceName;
-    public string SaveGame => Sav is { } s ? PKHeXRuntime.GetVersionName(s.Version) : "PKHeX Mobile 2";
+    public string SaveGame => Sav is { } s ? PKHeXRuntime.GetVersionName(s.Version) : "PKHeX 모바일";
     public string SaveGeneration => Sav is { } s ? $"{s.Generation}세대 · {s.GetType().Name}" : "";
     public string SaveTrainer => Sav is { } s ? $"{s.OT} · ID {s.DisplayTID:000000}" : "";
     public string SaveOT => Sav?.OT ?? "";
@@ -395,7 +395,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public string ScreenTitle => CurrentScreen switch
     {
-        Screen.Home => "PKHeX Mobile 2",
+        Screen.Home => "PKHeX 모바일",
         Screen.Box => "박스",
         Screen.Editor => "편집기",
         _ => Destinations.First(d => d.Screen == CurrentScreen).Title,

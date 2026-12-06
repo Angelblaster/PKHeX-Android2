@@ -1,4 +1,4 @@
-"""PKHeX Mobile 2 앱 아이콘 (원본 그래픽: 육각형 + 반짝임). 사용법: python3 make_icon.py <출력.png> [크기]"""
+"""PKHeX 모바일 앱 아이콘 (원본 그래픽: 육각형 + 반짝임). 사용법: python3 make_icon.py <출력.png> [크기]"""
 import math, sys
 from PIL import Image, ImageDraw, ImageFilter
 
