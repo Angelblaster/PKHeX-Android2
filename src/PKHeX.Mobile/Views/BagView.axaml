@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             xmlns:v="using:PKHeX.Mobile.Views"
+             x:Class="PKHeX.Mobile.Views.BagView"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.itemRow">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.itemRow.illegal">
+      <Setter Property="BorderBrush" Value="{DynamicResource Bad}" />
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    </Style>
+    <!-- 넓은 화면에서 주머니 목록 (세로) -->
+    <Style Selector="Button.pouchRow">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button.pouchRow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    </Style>
+    <Style Selector="Button.pouchRow.selected">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid DataContext="{Binding Bag}" x:DataType="vm:BagViewModel" Margin="12,0,12,12">
+    <!-- 가방 없음 -->
+    <Border Classes="card" IsVisible="{Binding !HasBag}" VerticalAlignment="Top" Padding="20">
+      <StackPanel Spacing="8" HorizontalAlignment="Center">
+        <Border Classes="iconChip" HorizontalAlignment="Center" Background="{DynamicResource GoldSoft}"><c:LineIcon Data="{StaticResource IconBag}" Foreground="{DynamicResource Gold}" /></Border>
+        <TextBlock Text="{Binding Summary}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <Grid x:Name="Layout" IsVisible="{Binding HasBag}" ColumnDefinitions="Auto,*">
+      <!-- 넓은 화면: 왼쪽 주머니 목록 -->
+      <Border x:Name="PouchColumn" Classes="card" Padding="8" Width="230" Margin="0,0,12,0" VerticalAlignment="Top">
+        <StackPanel>
+          <TextBlock Text="주머니" Classes="section" Margin="8,4,0,6" />
+          <ItemsControl ItemsSource="{Binding Pouches}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PouchViewModel">
+                <Button Classes="plain pouchRow" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding Rows.Count}" Classes="faint" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+        <!-- 좁은 화면: 위쪽 주머니 칩 -->
+        <ScrollViewer x:Name="PouchChips" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+          <ItemsControl ItemsSource="{Binding Pouches}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PouchViewModel">
+                <ToggleButton Classes="chip" Content="{Binding Header}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- LiveHeX (접속했을 때만) -->
+        <Border DockPanel.Dock="Top" Classes="card" Padding="10" Margin="0,0,0,10" IsVisible="{Binding Live.CanLiveItems}">
+          <Grid ColumnDefinitions="Auto,*,Auto,6,Auto">
+            <Border Classes="iconChip" Width="32" Height="32" Background="{DynamicResource GoodSoft}"><c:LineIcon Data="{StaticResource IconLive}" Foreground="{DynamicResource Good}" /></Border>
+            <TextBlock Grid.Column="1" Text="LiveHeX 게임 가방" Classes="title" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="2" Classes="small" Content="읽기" Command="{Binding Live.ReadItemsCommand}" />
+            <Button Grid.Column="4" Classes="small primary" Content="보내기" Command="{Binding Live.WriteItemsCommand}" IsEnabled="{Binding Live.ItemsLoaded}" />
+          </Grid>
+        </Border>
+
+        <!-- 고른 주머니 도구 -->
+        <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,10" DataContext="{Binding Selected}" x:DataType="vm:PouchViewModel"
+                IsVisible="{Binding $parent[v:BagView].((vm:MainViewModel)DataContext).Bag.HasPouch}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" Classes="h3" />
+                <TextBlock Text="{Binding CapacityText}" Classes="caption" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="tonal small" Command="{Binding AddRowCommand}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconPlus}" />
+                  <TextBlock Text="아이템 추가" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="넣을 개수" Classes="muted" VerticalAlignment="Center" FontWeight="SemiBold" Margin="2,0,0,0" />
+              <c:NumberBox Classes="compact" Value="{Binding GiveCount}" Maximum="999" Width="84" />
+              <Button Classes="small" Content="최대로" Command="{Binding SetGiveCountMaxCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding GiveCountHint}" Classes="caption" Margin="2,-4,0,0" />
+            <c:FormGrid MinItemWidth="118" MaxColumns="4" ColumnSpacing="8" RowSpacing="8">
+              <Button Classes="small primary" Command="{Binding GiveAllCommand}" HorizontalAlignment="Stretch" ToolTip.Tip="이 게임에서 얻을 수 있는 아이템만">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconSparkle}" />
+                  <TextBlock Text="모두 넣기" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Content="개수 맞추기" Command="{Binding SetAllCountsCommand}" HorizontalAlignment="Stretch" />
+              <Button Classes="small" Command="{Binding SortByNameCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconSort}" />
+                  <TextBlock Text="이름순" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small danger" Command="{Binding ClearCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LineIcon Data="{StaticResource IconTrash}" />
+                  <TextBlock Text="비우기" />
+                </StackPanel>
+              </Button>
+            </c:FormGrid>
+          </StackPanel>
+        </Border>
+
+        <!-- 아이템 줄 (가상화 목록) -->
+        <c:ChunkedList Classes="plain" DataContext="{Binding Selected}" x:DataType="vm:PouchViewModel" Source="{Binding Rows}" MinCellWidth="380" MaxColumns="3">
+          <c:ChunkedList.CellTemplate>
+            <DataTemplate x:DataType="vm:BagRowViewModel">
+              <Border Classes="itemRow" Classes.illegal="{Binding !IsLegal}">
+                <Grid ColumnDefinitions="34,*,6,58,2,Auto,Auto">
+                  <Image Source="{Binding Sprite}" Width="30" Height="30" VerticalAlignment="Center" />
+                  <c:PickerField Grid.Column="1" Classes="compact" Title="아이템" ItemsSource="{Binding Choices}" SelectedItem="{Binding Item}" Placeholder="아이템 고르기" MinHeight="38" />
+                  <c:NumberBox Grid.Column="3" Classes="compact" Value="{Binding Count}" Maximum="65535" />
+                  <Button Grid.Column="5" Classes="small ghost" Content="최대" Command="{Binding MaxCommand}" Padding="5,0" />
+                  <Button Grid.Column="6" Classes="icon" Width="34" Height="34" MinHeight="34" Command="{Binding RemoveCommand}" Foreground="{DynamicResource Ink3}" ToolTip.Tip="빼기">
+                    <c:LineIcon Data="{StaticResource IconClose}" Width="18" Height="18" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </c:ChunkedList.CellTemplate>
+        </c:ChunkedList>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>

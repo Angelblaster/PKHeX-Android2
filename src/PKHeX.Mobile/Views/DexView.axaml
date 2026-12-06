@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.DexView"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.dexRow">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="8,6,10,6" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="ToggleButton.mini">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="9,0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid DataContext="{Binding Dex}" x:DataType="vm:DexViewModel" Margin="12,0,12,12">
+    <Border Classes="card" IsVisible="{Binding NoDex}" VerticalAlignment="Top" Padding="20">
+      <StackPanel Spacing="8" HorizontalAlignment="Center">
+        <Border Classes="iconChip" HorizontalAlignment="Center" Background="{DynamicResource AccentSoft}"><c:LineIcon Data="{StaticResource IconDex}" Foreground="{DynamicResource AccentInk}" /></Border>
+        <TextBlock Text="{Binding Summary}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <Grid x:Name="Layout" IsVisible="{Binding HasDex}" ColumnDefinitions="*,Auto">
+      <!-- 요약 · 일괄 작업 (넓은 화면은 오른쪽, 좁은 화면은 위) -->
+      <ScrollViewer x:Name="SidePanel" Grid.Column="1" Width="340" Margin="12,0,0,0">
+        <StackPanel x:Name="SideStack" Spacing="10">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="도감 진행" Classes="h3" />
+                <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0}종'}" Classes="caption" VerticalAlignment="Center" />
+              </Grid>
+              <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="잡았다" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding CaughtCount}" FontWeight="Bold" Foreground="{DynamicResource AccentInk}" />
+                </Grid>
+                <c:RatioBar Value="{Binding CaughtRatio}" Fill="{DynamicResource Accent}" Track="{DynamicResource Surface3}" Height="8" />
+              </StackPanel>
+              <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="봤다" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding SeenCount}" FontWeight="Bold" Foreground="{DynamicResource PrimaryInk}" />
+                </Grid>
+                <c:RatioBar Value="{Binding SeenRatio}" Fill="{DynamicResource Primary}" Track="{DynamicResource Surface3}" Height="8" />
+              </StackPanel>
+              <c:FormGrid MinItemWidth="120" MaxColumns="2" ColumnSpacing="8" RowSpacing="8" Margin="0,4,0,0">
+                <Button Classes="small primary" Content="모두 잡았다" Command="{Binding CompleteAllCommand}" HorizontalAlignment="Stretch" />
+                <Button Classes="small tonal" Command="{Binding CompleteAllShinyCommand}" IsVisible="{Binding SupportsShiny}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <c:LineIcon Data="{StaticResource IconStar}" IsFilled="True" />
+                    <TextBlock Text="이로치까지" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="small" Content="모두 봤다" Command="{Binding SeenAllCommand}" HorizontalAlignment="Stretch" />
+                <Button Classes="small danger" Content="모두 지우기" Command="{Binding ConfirmClearAllCommand}" HorizontalAlignment="Stretch" />
+              </c:FormGrid>
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="12" IsVisible="{Binding Live.CanLiveDex}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="LiveHeX 게임 도감" Classes="title" />
+              <Grid ColumnDefinitions="*,8,*">
+                <Button Classes="small" Content="게임에서 읽기" Command="{Binding Live.ReadDexCommand}" HorizontalAlignment="Stretch" />
+                <Button Grid.Column="2" Classes="small primary" Content="게임에 보내기" Command="{Binding Live.WriteDexCommand}" IsEnabled="{Binding Live.DexLoaded}" HorizontalAlignment="Stretch" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel x:Name="ListPanel">
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+          <ContentControl x:Name="CompactSlot" />
+          <Grid>
+            <TextBox Text="{Binding Search}" Watermark="이름이나 번호로 찾기 (초성 OK)" Padding="40,0,12,0" />
+            <c:LineIcon Data="{StaticResource IconSearch}" Width="18" Height="18" Margin="13,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Ink3}" IsHitTestVisible="False" />
+          </Grid>
+          <Border Classes="seg">
+            <Grid ColumnDefinitions="*,*,*,*">
+              <RadioButton Classes="seg" GroupName="dexFilter" Content="전체" IsChecked="{Binding Filter, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=0}" />
+              <RadioButton Grid.Column="1" Classes="seg" GroupName="dexFilter" Content="못 봄" IsChecked="{Binding Filter, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=1}" />
+              <RadioButton Grid.Column="2" Classes="seg" GroupName="dexFilter" Content="봄" IsChecked="{Binding Filter, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=2}" />
+              <RadioButton Grid.Column="3" Classes="seg" GroupName="dexFilter" Content="잡음" IsChecked="{Binding Filter, Converter={x:Static c:IntEqualsConverter.Instance}, ConverterParameter=3}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+        <c:ChunkedList Classes="plain" Source="{Binding Rows}" MinCellWidth="290" MaxColumns="4">
+          <c:ChunkedList.CellTemplate>
+            <DataTemplate x:DataType="vm:DexRowViewModel">
+              <Border Classes="dexRow">
+                <Grid ColumnDefinitions="42,*,Auto">
+                  <Image Source="{Binding Sprite}" Width="40" Height="36" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
+                    <TextBlock Text="{Binding Number, StringFormat='No.{0}'}" FontSize="11" Classes="faint" />
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <ToggleButton Classes="chip mini" Content="봤다" IsChecked="{Binding Seen}" />
+                    <ToggleButton Classes="chip mini" Content="잡았다" IsChecked="{Binding Caught}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </c:ChunkedList.CellTemplate>
+        </c:ChunkedList>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,16 @@
+using System;
+using Avalonia;
+
+namespace PKHeX.Mobile.Desktop;
+
+internal sealed class Program
+{
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .UseAppFonts()
+            .LogToTrace();
+}

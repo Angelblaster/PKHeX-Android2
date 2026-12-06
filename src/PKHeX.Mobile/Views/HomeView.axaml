@@ -1,0 +1,220 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.HomeView"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <!-- 세이브 카드 (청록→남색 그라데이션) 안의 글자는 흰색 -->
+    <Style Selector="Border.hero TextBlock">
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Border.hero TextBlock.dim">
+      <Setter Property="Foreground" Value="#CCFFFFFF" />
+    </Style>
+    <Style Selector="Border.hero Button">
+      <Setter Property="Background" Value="#26FFFFFF" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Border.hero Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="Border.hero Button.solid">
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="Foreground" Value="#0B5E56" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.hero Button.solid:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E6FFFFFF" />
+    </Style>
+    <Style Selector="Border.hero Button.solid TextBlock">
+      <Setter Property="Foreground" Value="#0B5E56" />
+    </Style>
+    <Style Selector="Border.hero Button.solid c|LineIcon">
+      <Setter Property="Foreground" Value="#0B5E56" />
+    </Style>
+    <Style Selector="Border.stat">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="Button.tile">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="14,14,12,14" />
+    </Style>
+    <Style Selector="Button.tile:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Margin="14,4,14,28" Spacing="14" MaxWidth="1180">
+      <!-- ───── 세이브 카드 ───── -->
+      <Border Classes="hero" CornerRadius="24" Padding="18,18,18,16" ClipToBounds="True">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="{DynamicResource HeroTopColor}" />
+            <GradientStop Offset="1" Color="{DynamicResource HeroBottomColor}" />
+          </LinearGradientBrush>
+        </Border.Background>
+        <Panel>
+          <!-- 장식: 큰 육각형 테두리 -->
+          <Path Data="M60,0 L112,30 L112,90 L60,120 L8,90 L8,30 Z" Stroke="#1AFFFFFF" StrokeThickness="10"
+                Width="120" Height="120" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-34,-30,0" Stretch="Uniform" />
+
+          <!-- 세이브가 있을 때 -->
+          <StackPanel Spacing="12" IsVisible="{Binding HasSave}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding SaveGeneration}" Classes="dim" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SaveGame}" FontSize="26" FontWeight="Bold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SaveTitle}" Classes="dim" FontSize="13" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <c:FormGrid MinItemWidth="108" MaxColumns="4" ColumnSpacing="8" RowSpacing="8">
+              <Border Classes="stat">
+                <StackPanel>
+                  <TextBlock Text="트레이너" Classes="dim" FontSize="11.5" />
+                  <TextBlock Text="{Binding SaveOT}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat">
+                <StackPanel>
+                  <TextBlock Text="ID" Classes="dim" FontSize="11.5" />
+                  <TextBlock Text="{Binding SaveTID}" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat">
+                <StackPanel>
+                  <TextBlock Text="박스" Classes="dim" FontSize="11.5" />
+                  <TextBlock Text="{Binding BoxStat}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" IsVisible="{Binding PlayTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel>
+                  <TextBlock Text="플레이 시간" Classes="dim" FontSize="11.5" />
+                  <TextBlock Text="{Binding PlayTime}" FontWeight="SemiBold" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" IsVisible="{Binding Money, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel>
+                  <TextBlock Text="소지금" Classes="dim" FontSize="11.5" />
+                  <TextBlock Text="{Binding Money}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </c:FormGrid>
+            <c:FormGrid MinItemWidth="108" MaxColumns="3" ColumnSpacing="8" RowSpacing="8">
+              <Button Classes="solid" Command="{Binding SaveFileCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconSave}" />
+                  <TextBlock Text="저장" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding SaveAsCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconDownload}" />
+                  <TextBlock Text="다른 이름으로" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenSaveCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconOpen}" />
+                  <TextBlock Text="다른 파일 열기" />
+                </StackPanel>
+              </Button>
+            </c:FormGrid>
+          </StackPanel>
+
+          <!-- 세이브가 없을 때 -->
+          <StackPanel Spacing="12" IsVisible="{Binding NoSave}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="어서 오세요!" Classes="dim" FontSize="13" FontWeight="SemiBold" />
+              <TextBlock Text="세이브 파일을 열어 볼까요?" FontSize="23" FontWeight="Bold" TextWrapping="Wrap" />
+              <TextBlock Text="스위치·3DS·GBA 세이브를 열거나, 빈 세이브를 만들거나, LiveHeX 로 게임에 바로 접속할 수 있어요."
+                         Classes="dim" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+            <c:FormGrid MinItemWidth="108" MaxColumns="3" ColumnSpacing="8" RowSpacing="8">
+              <Button Classes="solid" Command="{Binding OpenSaveCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconOpen}" />
+                  <TextBlock Text="세이브 열기" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenNewSaveCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconPlus}" />
+                  <TextBlock Text="빈 세이브" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Screen.LiveHex}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconLive}" />
+                  <TextBlock Text="LiveHeX 접속" />
+                </StackPanel>
+              </Button>
+            </c:FormGrid>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <!-- ───── 파티 ───── -->
+      <Border Classes="card" IsVisible="{Binding HasParty}" Padding="14,12">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="함께 다니는 포켓몬" Classes="title" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding PartyStat}" Classes="caption" VerticalAlignment="Center" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding PartyPreview}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><c:SquareGrid Columns="6" Spacing="6" MaxCell="96" Center="False" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SlotViewModel">
+                <Button Classes="plain" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenPartySlotCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding Title}">
+                  <Grid>
+                    <Border Background="{DynamicResource Surface2}" CornerRadius="14" />
+                    <Image Source="{Binding Sprite}" Margin="3" />
+                    <c:LineIcon Data="{StaticResource IconStar}" IsFilled="True" Foreground="{DynamicResource Gold}" Width="11" Height="11"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" IsVisible="{Binding IsShiny}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- ───── 바로 가기 ───── -->
+      <TextBlock Text="바로 가기" Classes="section" />
+      <ItemsControl ItemsSource="{Binding HubItems}" Margin="0,-6,0,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <c:FormGrid MinItemWidth="138" MaxColumns="5" ColumnSpacing="10" RowSpacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NavEntry">
+            <Button Classes="plain tile" Command="{Binding GoCommand}">
+              <StackPanel Spacing="10">
+                <Border Classes="iconChip" Background="{Binding Tone, Converter={x:Static c:ToneBrushConverter.Soft}}" HorizontalAlignment="Left">
+                  <c:LineIcon Data="{Binding Icon, Converter={x:Static c:ResourceConverter.Instance}}"
+                              Foreground="{Binding Tone, Converter={x:Static c:ToneBrushConverter.Strong}}" />
+                </Border>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Title}" Classes="title" />
+                  <TextBlock Text="{Binding Detail}" Classes="caption" MaxLines="2" TextTrimming="CharacterEllipsis" MinHeight="32" />
+                </StackPanel>
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="PKHeX 모바일은 비공식 팬 프로젝트예요. 본인이 가진 게임과 세이브에만 써 주세요." Classes="caption"
+                 HorizontalAlignment="Center" TextAlignment="Center" Margin="10,6" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

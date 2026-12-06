@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.TrainerView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12,0,12,20" MaxWidth="1100">
+      <Border Classes="card" IsVisible="{Binding NoSave}" Padding="20">
+        <TextBlock Text="세이브를 열면 트레이너 정보를 고칠 수 있어요." Classes="muted" HorizontalAlignment="Center" />
+      </Border>
+      <c:MasonryPanel DataContext="{Binding Tools}" x:DataType="vm:ToolsViewModel" IsVisible="{Binding HasSave}" MinColumnWidth="340" MaxColumns="2">
+        <Border Classes="card">
+          <StackPanel>
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+              <Border Classes="iconChip" Background="{DynamicResource SkySoft}"><c:LineIcon Data="{StaticResource IconTrainer}" Foreground="{DynamicResource Sky}" /></Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="트레이너 카드" Classes="h3" />
+                <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SaveGame}" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <c:FormGrid MinItemWidth="128" MaxColumns="2">
+              <StackPanel>
+                <TextBlock Text="이름" Classes="label" />
+                <TextBox Text="{Binding TrainerName}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="성별" Classes="label" />
+                <Border Classes="seg">
+                  <Grid ColumnDefinitions="*,*">
+                    <RadioButton Classes="seg" GroupName="trGender" Content="남" IsChecked="{Binding !TrainerFemale, Mode=OneWay}" />
+                    <RadioButton Grid.Column="1" Classes="seg" GroupName="trGender" Content="여" IsChecked="{Binding TrainerFemale}" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="ID (TID)" Classes="label" />
+                <c:NumberBox Value="{Binding TrainerTID}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="비밀 ID (SID)" Classes="label" />
+                <c:NumberBox Value="{Binding TrainerSID}" />
+              </StackPanel>
+            </c:FormGrid>
+            <TextBlock Classes="caption" Margin="2,10,0,0" Text="ID 를 바꾸면 이미 잡은 포켓몬은 '다른 트레이너' 포켓몬처럼 보일 수 있어요." />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource GoldSoft}"><c:LineIcon Data="{StaticResource IconCalendar}" Foreground="{DynamicResource Gold}" /></Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="소지금 · 플레이 시간" Classes="h3" />
+                <TextBlock Text="{Binding PlayTime}" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <StackPanel IsVisible="{Binding HasMoney}">
+              <TextBlock Text="소지금" Classes="label" />
+              <Grid ColumnDefinitions="*,Auto">
+                <c:NumberBox Value="{Binding Money}" />
+                <Button Grid.Column="1" Classes="tonal" Content="최대" Command="{Binding MaxMoneyCommand}" Margin="8,0,0,0" MinHeight="42" />
+              </Grid>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="플레이 시간 (시 : 분 : 초)" Classes="label" />
+              <Grid ColumnDefinitions="*,Auto,*,Auto,*">
+                <c:NumberBox Value="{Binding PlayHours}" Maximum="999" />
+                <TextBlock Grid.Column="1" Text=":" Margin="6,0" VerticalAlignment="Center" FontWeight="Bold" />
+                <c:NumberBox Grid.Column="2" Value="{Binding PlayMinutes}" Maximum="59" />
+                <TextBlock Grid.Column="3" Text=":" Margin="6,0" VerticalAlignment="Center" FontWeight="Bold" />
+                <c:NumberBox Grid.Column="4" Value="{Binding PlaySeconds}" Maximum="59" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </c:MasonryPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

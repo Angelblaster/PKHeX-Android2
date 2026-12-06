@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <PKHeXDir>$(RepoRoot)external\PKHeX\</PKHeXDir>
+    <PluginsDir>$(RepoRoot)external\PKHeX-Plugins\</PluginsDir>
+    <!-- 앱 버전: VERSION 파일(예: 0.3) + 빌드 번호(Actions run_number) -->
+    <AppVersion>$([System.IO.File]::ReadAllText('$(RepoRoot)VERSION').Trim())</AppVersion>
+    <AppBuild Condition="'$(AppBuild)' == ''">0</AppBuild>
+  </PropertyGroup>
+</Project>

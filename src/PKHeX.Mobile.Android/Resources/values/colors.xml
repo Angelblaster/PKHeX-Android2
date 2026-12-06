@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- 앱 테마 '바닷바람(라이트)' 배경과 맞춘 시작 화면 색 -->
+  <color name="launch_background">#EEF2F1</color>
+</resources>

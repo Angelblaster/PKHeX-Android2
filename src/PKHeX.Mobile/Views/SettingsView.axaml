@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.SettingsView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12,0,12,20" MaxWidth="1100">
+      <c:MasonryPanel MinColumnWidth="340" MaxColumns="2">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconMoon}" /></Border>
+              <TextBlock Grid.Column="1" Text="화면" Classes="h3" Margin="10,0" VerticalAlignment="Center" />
+            </Grid>
+            <StackPanel>
+              <TextBlock Text="테마" Classes="label" />
+              <Border Classes="seg">
+                <Grid ColumnDefinitions="*,*,*">
+                  <RadioButton Classes="seg" GroupName="theme" Content="시스템" IsChecked="{Binding IsThemeSystem}" />
+                  <RadioButton Grid.Column="1" Classes="seg" GroupName="theme" IsChecked="{Binding IsThemeLight}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:LineIcon Data="{StaticResource IconSun}" />
+                      <TextBlock Text="라이트" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Grid.Column="2" Classes="seg" GroupName="theme" IsChecked="{Binding IsThemeDark}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <c:LineIcon Data="{StaticResource IconMoon}" />
+                      <TextBlock Text="다크" />
+                    </StackPanel>
+                  </RadioButton>
+                </Grid>
+              </Border>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="박스 칸에 부적법 표시" FontWeight="SemiBold" />
+                <TextBlock Text="부적법한 포켓몬 칸에 빨간 점을 찍어요" Classes="caption" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding ShowSlotLegality}" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" Width="52" Margin="12,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
+              <Image Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="44" Height="44" />
+              <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                <TextBlock Text="PKHeX 모바일" Classes="h3" />
+                <TextBlock Text="{Binding Tools.AppVersion}" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{Binding Tools.AlmVersion}" Classes="caption" />
+            <Border Classes="divider" />
+            <TextBlock Classes="caption" Text="세이브 편집·적법성 검사: PKHeX.Core (kwsch/PKHeX, GPL-3.0)" />
+            <TextBlock Classes="caption" Text="자동 적법화·LiveHeX: PKHeX-Plugins (santacrab2, MIT)" />
+            <TextBlock Classes="caption" Text="글꼴: SUIT (SUNN, OFL-1.1)" />
+            <TextBlock Classes="caption" Text="이 앱은 비공식 팬 프로젝트이며 Nintendo · The Pokémon Company · Game Freak 와 관련이 없어요. 본인이 가진 게임과 세이브에만 써 주세요." />
+          </StackPanel>
+        </Border>
+      </c:MasonryPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

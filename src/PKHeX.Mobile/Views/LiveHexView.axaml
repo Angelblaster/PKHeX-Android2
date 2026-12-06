@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.Mobile.ViewModels"
+             xmlns:c="using:PKHeX.Mobile.Controls"
+             x:Class="PKHeX.Mobile.Views.LiveHexView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12,0,12,20" MaxWidth="1100" DataContext="{Binding Live}" x:DataType="vm:LiveHexViewModel">
+      <c:MasonryPanel MinColumnWidth="340" MaxColumns="2">
+        <!-- 접속 -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource GoodSoft}"><c:LineIcon Data="{StaticResource IconLive}" Foreground="{DynamicResource Good}" /></Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="게임에 접속" Classes="h3" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding StatusColor, Converter={x:Static c:HexBrushConverter.Instance}}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <Grid ColumnDefinitions="*,8,92">
+              <StackPanel>
+                <TextBlock Text="스위치 / 3DS IP 주소" Classes="label" />
+                <TextBox Text="{Binding Ip}" Watermark="192.168.0.10" IsEnabled="{Binding IsDisconnected}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="포트" Classes="label" />
+                <c:NumberBox Value="{Binding Port}" Maximum="65535" IsEnabled="{Binding IsDisconnected}" />
+              </StackPanel>
+            </Grid>
+            <Button Classes="primary" Command="{Binding ConnectCommand}" IsVisible="{Binding IsDisconnected}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconPower}" />
+                <TextBlock Text="접속" />
+              </StackPanel>
+            </Button>
+            <Button Classes="danger" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LineIcon Data="{StaticResource IconUnplug}" />
+                <TextBlock Text="연결 끊기" />
+              </StackPanel>
+            </Button>
+            <ToggleSwitch IsChecked="{Binding AutoReadBox}" OnContent="박스를 넘기면 자동으로 읽기" OffContent="박스를 넘기면 자동으로 읽기" />
+          </StackPanel>
+        </Border>
+
+        <!-- 칸 · 박스 -->
+        <Border Classes="card" IsEnabled="{Binding IsConnected}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip"><c:LineIcon Data="{StaticResource IconBox}" /></Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="박스 · 칸 주고받기" Classes="h3" />
+                <TextBlock Text="편집기 ↔ 게임 칸 · 박스 통째로" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <c:FormGrid MinItemWidth="120" MaxColumns="2">
+              <StackPanel>
+                <TextBlock Text="박스" Classes="label" />
+                <c:PickerField Title="박스 번호" ItemsSource="{Binding BoxNumbers}" UseIndex="True" SelectedIndex="{Binding BoxIndex}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="칸" Classes="label" />
+                <c:PickerField Title="칸 번호" ItemsSource="{Binding SlotNumbers}" UseIndex="True" SelectedIndex="{Binding SlotIndex}" />
+              </StackPanel>
+            </c:FormGrid>
+            <c:FormGrid MinItemWidth="120" MaxColumns="2" ColumnSpacing="8" RowSpacing="8">
+              <Button Command="{Binding ReadSlotCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconDownload}" />
+                  <TextBlock Text="칸 읽기" />
+                </StackPanel>
+              </Button>
+              <Button Classes="primary" Command="{Binding WriteSlotCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconUpload}" />
+                  <TextBlock Text="칸에 보내기" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding ReadBoxCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconRefresh}" />
+                  <TextBlock Text="박스 읽기" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding WriteBoxCommand}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LineIcon Data="{StaticResource IconUpload}" />
+                  <TextBlock Text="박스 보내기" />
+                </StackPanel>
+              </Button>
+            </c:FormGrid>
+          </StackPanel>
+        </Border>
+
+        <!-- 가방 · 도감 -->
+        <Border Classes="card" IsEnabled="{Binding IsConnected}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource GoldSoft}"><c:LineIcon Data="{StaticResource IconBag}" Foreground="{DynamicResource Gold}" /></Border>
+              <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="가방 · 도감 블록" Classes="h3" />
+                <TextBlock Text="먼저 읽어 와야 보낼 수 있어요" Classes="caption" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,8,*" RowDefinitions="Auto,8,Auto">
+              <TextBlock Text="가방" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,12,0" />
+              <Button Grid.Column="1" Classes="small" Content="읽기" Command="{Binding ReadItemsCommand}" IsEnabled="{Binding CanLiveItems}" HorizontalAlignment="Stretch" />
+              <Button Grid.Column="3" Classes="small primary" Content="보내기" Command="{Binding WriteItemsCommand}" IsEnabled="{Binding ItemsLoaded}" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="2" Text="도감" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,12,0" />
+              <Button Grid.Row="2" Grid.Column="1" Classes="small" Content="읽기" Command="{Binding ReadDexCommand}" IsEnabled="{Binding CanLiveDex}" HorizontalAlignment="Stretch" />
+              <Button Grid.Row="2" Grid.Column="3" Classes="small primary" Content="보내기" Command="{Binding WriteDexCommand}" IsEnabled="{Binding DexLoaded}" HorizontalAlignment="Stretch" />
+            </Grid>
+            <TextBlock Classes="caption" Text="읽은 뒤에는 가방·도감 화면에서 고치고 여기서 '보내기'를 눌러 주세요." />
+          </StackPanel>
+        </Border>
+
+        <!-- 도움말 -->
+        <Border Classes="card" Background="{DynamicResource Surface2}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:LineIcon Data="{StaticResource IconInfo}" Foreground="{DynamicResource Sky}" />
+              <TextBlock Text="접속이 안 될 때" Classes="title" />
+            </StackPanel>
+            <TextBlock Classes="caption" Text="• 스위치에 sys-botbase 가 켜져 있고, 폰과 같은 Wi-Fi 에 있어야 해요. (기본 포트 6000)" />
+            <TextBlock Classes="caption" Text="• SaltyNX · Tesla 오버레이 · 치트(dmnt) 같은 상주 홈브류가 켜져 있으면 주소가 어긋나요. 끄고 게임을 다시 실행해 주세요." />
+            <TextBlock Classes="caption" Text="• 3DS 는 NTR 디버거로 접속하고, 세이브를 먼저 열어 두면 게임을 알아봐요." />
+          </StackPanel>
+        </Border>
+      </c:MasonryPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

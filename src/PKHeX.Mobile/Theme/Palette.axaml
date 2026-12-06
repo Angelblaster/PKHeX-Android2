@@ -1,0 +1,100 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    PKHeX 모바일 색 체계 "바닷바람"
+    - 기본: 깊은 청록(Primary) + 산호색(Accent)
+    - 상태: 적법 초록, 부적법 빨강, 이로치 금색
+    라이트/다크 모두 같은 이름으로 써서 화면 코드에서는 이름만 쓰면 돼요.
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="BgColor">#EEF2F1</Color>
+      <SolidColorBrush x:Key="Bg" Color="#EEF2F1" />
+      <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Surface2" Color="#F3F7F6" />
+      <SolidColorBrush x:Key="Surface3" Color="#E6EDEB" />
+      <SolidColorBrush x:Key="Line" Color="#DCE5E3" />
+      <SolidColorBrush x:Key="LineStrong" Color="#C3D0CD" />
+      <SolidColorBrush x:Key="Ink" Color="#13201F" />
+      <SolidColorBrush x:Key="Ink2" Color="#566866" />
+      <SolidColorBrush x:Key="Ink3" Color="#8B9A98" />
+      <SolidColorBrush x:Key="Primary" Color="#0E7469" />
+      <SolidColorBrush x:Key="PrimaryPressed" Color="#0A5A52" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PrimarySoft" Color="#D5EEEA" />
+      <SolidColorBrush x:Key="PrimaryInk" Color="#0B5E56" />
+      <SolidColorBrush x:Key="Accent" Color="#E85A55" />
+      <SolidColorBrush x:Key="AccentSoft" Color="#FCE3E1" />
+      <SolidColorBrush x:Key="AccentInk" Color="#B83A35" />
+      <SolidColorBrush x:Key="Gold" Color="#D79A00" />
+      <SolidColorBrush x:Key="GoldSoft" Color="#FFF0C4" />
+      <SolidColorBrush x:Key="Good" Color="#1B9A5F" />
+      <SolidColorBrush x:Key="GoodSoft" Color="#DBF2E6" />
+      <SolidColorBrush x:Key="Bad" Color="#D2433B" />
+      <SolidColorBrush x:Key="BadSoft" Color="#FBE1DE" />
+      <SolidColorBrush x:Key="Violet" Color="#6B5BD2" />
+      <SolidColorBrush x:Key="VioletSoft" Color="#E6E2FA" />
+      <SolidColorBrush x:Key="Sky" Color="#2A7FC9" />
+      <SolidColorBrush x:Key="SkySoft" Color="#DCEBF8" />
+      <SolidColorBrush x:Key="Scrim" Color="#66101A19" />
+      <SolidColorBrush x:Key="ToastBg" Color="#1D2B2A" />
+      <SolidColorBrush x:Key="ToastInk" Color="#F2F7F6" />
+      <SolidColorBrush x:Key="StatUp" Color="#D2433B" />
+      <SolidColorBrush x:Key="StatDown" Color="#2A7FC9" />
+      <Color x:Key="HeroTopColor">#0E7469</Color>
+      <Color x:Key="HeroBottomColor">#26508C</Color>
+      <Color x:Key="SystemAccentColor">#0E7469</Color>
+      <Color x:Key="SystemAccentColorDark1">#0A5A52</Color>
+      <Color x:Key="SystemAccentColorDark2">#084840</Color>
+      <Color x:Key="SystemAccentColorLight1">#2E9488</Color>
+      <Color x:Key="SystemAccentColorLight2">#5AB3A8</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="BgColor">#0C1416</Color>
+      <SolidColorBrush x:Key="Bg" Color="#0C1416" />
+      <SolidColorBrush x:Key="Surface" Color="#142023" />
+      <SolidColorBrush x:Key="Surface2" Color="#1A292C" />
+      <SolidColorBrush x:Key="Surface3" Color="#223437" />
+      <SolidColorBrush x:Key="Line" Color="#24363A" />
+      <SolidColorBrush x:Key="LineStrong" Color="#34494D" />
+      <SolidColorBrush x:Key="Ink" Color="#E5EFEE" />
+      <SolidColorBrush x:Key="Ink2" Color="#9FB2B0" />
+      <SolidColorBrush x:Key="Ink3" Color="#6D8381" />
+      <SolidColorBrush x:Key="Primary" Color="#33C3B2" />
+      <SolidColorBrush x:Key="PrimaryPressed" Color="#26A193" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#04211E" />
+      <SolidColorBrush x:Key="PrimarySoft" Color="#123F3A" />
+      <SolidColorBrush x:Key="PrimaryInk" Color="#7FE0D4" />
+      <SolidColorBrush x:Key="Accent" Color="#FF7B73" />
+      <SolidColorBrush x:Key="AccentSoft" Color="#46221F" />
+      <SolidColorBrush x:Key="AccentInk" Color="#FFA7A1" />
+      <SolidColorBrush x:Key="Gold" Color="#F3C24F" />
+      <SolidColorBrush x:Key="GoldSoft" Color="#3B3116" />
+      <SolidColorBrush x:Key="Good" Color="#41CC88" />
+      <SolidColorBrush x:Key="GoodSoft" Color="#12352A" />
+      <SolidColorBrush x:Key="Bad" Color="#FF6A60" />
+      <SolidColorBrush x:Key="BadSoft" Color="#44201D" />
+      <SolidColorBrush x:Key="Violet" Color="#A597FF" />
+      <SolidColorBrush x:Key="VioletSoft" Color="#2A2550" />
+      <SolidColorBrush x:Key="Sky" Color="#6BB4F2" />
+      <SolidColorBrush x:Key="SkySoft" Color="#172E44" />
+      <SolidColorBrush x:Key="Scrim" Color="#99000000" />
+      <SolidColorBrush x:Key="ToastBg" Color="#E5EFEE" />
+      <SolidColorBrush x:Key="ToastInk" Color="#10201E" />
+      <SolidColorBrush x:Key="StatUp" Color="#FF7B73" />
+      <SolidColorBrush x:Key="StatDown" Color="#6BB4F2" />
+      <Color x:Key="HeroTopColor">#0F544C</Color>
+      <Color x:Key="HeroBottomColor">#1C3360</Color>
+      <Color x:Key="SystemAccentColor">#33C3B2</Color>
+      <Color x:Key="SystemAccentColorDark1">#26A193</Color>
+      <Color x:Key="SystemAccentColorDark2">#1C7F74</Color>
+      <Color x:Key="SystemAccentColorLight1">#5AD3C4</Color>
+      <Color x:Key="SystemAccentColorLight2">#8BE3D8</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <CornerRadius x:Key="RadiusCard">18</CornerRadius>
+  <CornerRadius x:Key="RadiusControl">12</CornerRadius>
+  <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
+  <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+</ResourceDictionary>
