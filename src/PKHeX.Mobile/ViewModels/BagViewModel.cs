@@ -77,7 +77,7 @@ public sealed partial class BagViewModel(MainViewModel main) : ViewModelBase
         foreach (var pouch in bag.Pouches)
         {
             // PC판과 같은 정리: 주머니에 들어갈 수 없는 아이템 / 범위를 넘는 ID 제거
-            pouch.Sanitize(_itemNames.Length - 1);
+            pouch.Sanitize(_itemNames.Length - 1, HaX);
             Pouches.Add(new PouchViewModel(this, pouch, _fixedTable));
         }
         Selected = Pouches.FirstOrDefault();
@@ -110,7 +110,7 @@ public sealed partial class BagViewModel(MainViewModel main) : ViewModelBase
             if (id <= 0)
                 continue;
             int count = row.Count;
-            if (!_bag.IsQuantitySane(pouch.Type, id, ref count, _hasNew))
+            if (!_bag.IsQuantitySane(pouch.Type, id, ref count, _hasNew, HaX))
                 continue;
             if (count != row.Count)
                 row.SetCountSilently(count);
@@ -146,7 +146,12 @@ public sealed partial class BagViewModel(MainViewModel main) : ViewModelBase
     }
 
     internal bool IsLegal(InventoryType type, int id, int count) => _bag is null || id <= 0 || _bag.IsLegal(type, id, count);
-    internal int MaxCount(InventoryType type, int id) => _bag?.GetMaxCount(type, id) ?? 999;
+    internal int MaxCount(InventoryType type, int id) => _bag is null ? 999 : HaX ? _bag.MaxQuantityHaX : _bag.GetMaxCount(type, id);
+    /// <summary>PKHaX 모드: 모든 아이템을 아무 주머니에나, 개수 한도(65535, 1~2세대 255)까지</summary>
+    internal static bool HaX => PKHeXRuntime.HaX;
+    internal int ItemCount => _itemNames.Length;
+    /// <summary>개수 칸 최대값 (일반 999, HaX 는 저장 가능한 최대)</summary>
+    public int CountLimit => HaX && _bag is not null ? _bag.MaxQuantityHaX : 999;
     internal bool FixedTable => _fixedTable;
 
     /// <summary>아이템 그림 (세대별 번호 변환은 SpriteProvider 가 처리)</summary>
@@ -167,7 +172,10 @@ public sealed partial class PouchViewModel : ObservableObject
     {
         _owner = owner;
         Pouch = pouch;
-        var valid = pouch.GetAllItems().ToArray();
+        // PKHaX 모드: 이 게임의 모든 아이템 이름을 어느 주머니에서나 고를 수 있게 (PC판 HaX 와 같음)
+        IEnumerable<int> valid = BagViewModel.HaX
+            ? Enumerable.Range(1, Math.Max(0, owner.ItemCount - 1))
+            : pouch.GetAllItems().ToArray().Select(i => (int)i);
         Choices = valid.Where(id => id != 0)
             .Select(id => new ComboItem(owner.ItemName(id), id))
             .OrderBy(c => c.Text, StringComparer.CurrentCulture)
@@ -202,6 +210,7 @@ public sealed partial class PouchViewModel : ObservableObject
 
     public string Header => $"{Name} {Rows.Count}";
     public int Capacity => Pouch.Items.Length;
+    public int CountLimit => _owner.CountLimit;
     public string CapacityText => _owner.FixedTable ? $"{Rows.Count}종" : $"{Rows.Count} / {Capacity}칸";
     internal BagViewModel Owner => _owner;
 
@@ -241,7 +250,7 @@ public sealed partial class PouchViewModel : ObservableObject
         get => _giveCount;
         set
         {
-            value = Math.Clamp(value, 0, 999);
+            value = Math.Clamp(value, 0, _owner.CountLimit);
             if (SetProperty(ref _giveCount, value))
                 OnPropertyChanged(nameof(GiveCountHint));
         }
@@ -253,6 +262,7 @@ public sealed partial class PouchViewModel : ObservableObject
         get
         {
             if (_owner.Bag is not { } bag) return 999;
+            if (BagViewModel.HaX) return bag.MaxQuantityHaX;
             int max = 1;
             foreach (var id in Pouch.GetAllItems())
                 if (id != 0) max = Math.Max(max, bag.GetMaxCount(Pouch.Type, id));
@@ -269,7 +279,7 @@ public sealed partial class PouchViewModel : ObservableObject
     /// <summary>아이템별 실제 개수: 지정 개수와 이 게임 최대치 중 작은 값 (중요한 물건 등 1개 한정도 자동 반영).</summary>
     private int CountFor(PlayerBag bag, ushort id)
     {
-        var max = Math.Max(1, bag.GetMaxCount(Pouch.Type, id));
+        var max = Math.Max(1, _owner.MaxCount(Pouch.Type, id));
         return GiveCount <= 0 ? max : Math.Min(GiveCount, max);
     }
 
@@ -285,7 +295,7 @@ public sealed partial class PouchViewModel : ObservableObject
         var legal = new List<ushort>();
         foreach (var id in Pouch.GetAllItems())
         {
-            if (id != 0 && bag.IsLegal(Pouch.Type, id, CountFor(bag, id)))
+            if (id != 0 && bag.IsLegal(Pouch.Type, id, Math.Min(CountFor(bag, id), bag.GetMaxCount(Pouch.Type, id))))
                 legal.Add(id);
         }
         foreach (var it in Pouch.Items)

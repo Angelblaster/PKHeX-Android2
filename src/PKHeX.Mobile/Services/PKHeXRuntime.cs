@@ -35,9 +35,23 @@ public static class PKHeXRuntime
     /// <summary>
     /// 세이브가 바뀌면 콤보 목록(아이템/기술 등)을 그 세이브 기준으로 다시 거릅니다.
     /// </summary>
+    /// <summary>
+    /// PKHaX 모드 (PC판에서 PKHeX.exe 를 PKHaX.exe 로 바꿔 실행한 것과 같은 상태).
+    /// 목록 제한(종·기술·아이템)과 가방 개수 제한을 풀고, 세대 간 무리한 변환도 허용해요.
+    /// </summary>
+    public static bool HaX { get; private set; }
+
+    public static void SetHaX(bool value)
+    {
+        HaX = value;
+        EntityConverter.AllowIncompatibleConversion = value
+            ? EntityCompatibilitySetting.AllowIncompatibleAll
+            : EntityCompatibilitySetting.DisallowIncompatible;
+    }
+
     public static void OnSaveLoaded(SaveFile sav)
     {
-        GameInfo.FilteredSources = new FilteredGameDataSource(sav, GameInfo.Sources);
+        GameInfo.FilteredSources = new FilteredGameDataSource(sav, GameInfo.Sources, HaX);
         TrainerSettings.Register(sav);
     }
 

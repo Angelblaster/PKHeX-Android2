@@ -126,6 +126,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             _pk = sav.BlankPKM;
             sav.AdaptToSaveFile(_pk);
         }
+        _hackedStats = HaX && _pk.Species != 0 && _pk.PartyStatsPresent && HasStoredStatsMismatch(_pk);
         OnPropertyChanged(string.Empty);
         foreach (var s in Stats) s.Refresh();
         foreach (var m in Moves) m.Refresh();
@@ -134,6 +135,81 @@ public sealed partial class EditorViewModel : ViewModelBase
         _loading = false;
         IsModified = false;
         RefreshDerived();
+    }
+
+    // ───────── PKHaX 모드 ─────────
+    public bool HaX => PKHeXRuntime.HaX;
+
+    /// <summary>PKHaX 모드가 켜지거나 꺼졌을 때: 목록을 다시 읽고, 꺼지면 HaX 전용 입력을 정리해요.</summary>
+    public void OnHaXChanged()
+    {
+        bool wasLoading = _loading;
+        _loading = true;
+        if (!HaX) _hackedStats = false;
+        OnPropertyChanged(string.Empty);
+        foreach (var m in Moves) m.Refresh();
+        foreach (var m in Relearn) m.Refresh();
+        _loading = wasLoading;
+        RefreshDerived();
+    }
+
+    private bool _hackedStats;
+    /// <summary>실수치 직접 입력 (PC판 '능력치 직접 수정'). 켜 두면 실수치를 다시 계산하지 않아요.</summary>
+    public bool HackedStats
+    {
+        get => _hackedStats;
+        set
+        {
+            if (value && !HaX) value = false;
+            if (_hackedStats == value) return;
+            _hackedStats = value;
+            OnPropertyChanged();
+            if (_loading) return;
+            IsModified = true;
+            RefreshDerived(); // 끄면 원래 공식으로 다시 계산
+        }
+    }
+
+    public bool ShowHackedStats => HaX && _pk.Species != 0;
+
+    private static bool HasStoredStatsMismatch(PKM pk)
+    {
+        var c = pk.GetStats(pk.PersonalInfo); // HP, 공격, 방어, 스피드, 특공, 특방
+        return c[0] != pk.Stat_HPMax || c[1] != pk.Stat_ATK || c[2] != pk.Stat_DEF
+            || c[3] != pk.Stat_SPE || c[4] != pk.Stat_SPA || c[5] != pk.Stat_SPD;
+    }
+
+    /// <summary>HaX: 특성을 개체 정보와 상관없이 고르기 (4세대부터, PC판과 같음)</summary>
+    public bool ShowFreeAbility => HaX && Fmt >= 4;
+    public bool ShowNormalAbility => HasAbility && !ShowFreeAbility;
+    public IReadOnlyList<ComboItem> AllAbilityList => GameInfo.FilteredSources.Abilities;
+    public ComboItem? FreeAbility
+    {
+        get => Find(AllAbilityList, _pk.Ability);
+        set
+        {
+            if (_loading || value is null || value.Value == _pk.Ability) return;
+            _pk.Ability = value.Value;
+            Touch(nameof(FreeAbility), nameof(AbilityIndex));
+        }
+    }
+
+    /// <summary>HaX: 폼 번호를 직접 입력 (4세대부터)</summary>
+    public bool ShowFreeForm => HaX && Fmt >= 4 && _pk.Species != 0;
+    public long FormNumber
+    {
+        get => _pk.Form;
+        set
+        {
+            if (_loading) return;
+            var v = (byte)Math.Clamp(value, 0, 255);
+            if (v == _pk.Form) return;
+            _pk.Form = v;
+            OnPropertyChanged(nameof(Form));
+            OnPropertyChanged(nameof(AbilityList));
+            OnPropertyChanged(nameof(AbilityIndex));
+            Touch(nameof(FormNumber), nameof(HasFormArgument));
+        }
     }
 
     /// <summary>불러온 뒤 바뀐 게 있는지 (칸에 저장하면 다시 false)</summary>
@@ -231,7 +307,8 @@ public sealed partial class EditorViewModel : ViewModelBase
         var pk = _pk.Clone();
         if (pk.Species != 0)
         {
-            pk.ResetPartyStats();
+            if (!HackedStats)
+                pk.ResetPartyStats();
             pk.RefreshChecksum();
         }
         return pk;
@@ -249,7 +326,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     private void RefreshDerived()
     {
-        if (_pk.Species != 0)
+        if (_pk.Species != 0 && !HackedStats)
         {
             var stats = _pk.GetStats(_pk.PersonalInfo);
             _pk.SetStats(stats);
@@ -279,6 +356,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasEntity));
         OnPropertyChanged(nameof(SpeciesName));
         OnPropertyChanged(nameof(FormatInfo));
+        OnPropertyChanged(nameof(ShowHackedStats));
+        OnPropertyChanged(nameof(ShowFreeForm));
+        OnPropertyChanged(nameof(FormNumber));
+        OnPropertyChanged(nameof(FreeAbility));
         ScheduleLegality();
     }
 
@@ -444,7 +525,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             _pk.RefreshAbility(Math.Clamp(_pk.AbilityNumber >> 1, 0, 2));
             OnPropertyChanged(nameof(AbilityList));
             OnPropertyChanged(nameof(AbilityIndex));
-            Touch(nameof(Form), nameof(HasFormArgument));
+            Touch(nameof(Form), nameof(FormNumber), nameof(HasFormArgument));
         }
     }
 
@@ -1222,6 +1303,35 @@ public sealed class StatRowViewModel(EditorViewModel owner, int index, string na
         0 => Pk.Stat_HPMax, 1 => Pk.Stat_ATK, 2 => Pk.Stat_DEF,
         3 => Pk.Stat_SPE, 4 => Pk.Stat_SPA, _ => Pk.Stat_SPD,
     };
+
+    public bool IsHacked => owner.HackedStats;
+
+    /// <summary>HaX 실수치 직접 입력용 (0~65535)</summary>
+    public long TotalEdit
+    {
+        get => Total;
+        set
+        {
+            if (owner.IsLoading || !owner.HackedStats) return;
+            var v = (int)Math.Clamp(value, 0, ushort.MaxValue);
+            if (v == Total) return;
+            switch (index)
+            {
+                case 0:
+                    // 현재 HP 가 가득 차 있었다면 같이 맞춰 줘요
+                    bool full = Pk.Stat_HPCurrent >= Pk.Stat_HPMax;
+                    Pk.Stat_HPMax = v;
+                    if (full || Pk.Stat_HPCurrent > v) Pk.Stat_HPCurrent = v;
+                    break;
+                case 1: Pk.Stat_ATK = v; break;
+                case 2: Pk.Stat_DEF = v; break;
+                case 3: Pk.Stat_SPE = v; break;
+                case 4: Pk.Stat_SPA = v; break;
+                default: Pk.Stat_SPD = v; break;
+            }
+            owner.Touch();
+        }
+    }
 
     /// <summary>성격 보정: +1 상승, -1 하락, 0 무보정</summary>
     public int NatureMod

@@ -72,6 +72,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         Current = this;
+        PKHeXRuntime.SetHaX(Settings.HaX);
         Box = new BoxViewModel(this);
         Editor = new EditorViewModel(this);
         Live = new LiveHexViewModel(this);
@@ -615,6 +616,50 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged();
             Box.RefreshLegality();
         }
+    }
+
+    // ───────── PKHaX 모드 ─────────
+    /// <summary>PKHaX 모드 (PC판 PKHaX.exe 와 같은 제한 해제). 켤 때는 위험 안내 후 확인을 받아요.</summary>
+    public bool IsHaX
+    {
+        get => PKHeXRuntime.HaX;
+        set
+        {
+            if (value == PKHeXRuntime.HaX) return;
+            if (value)
+                _ = EnableHaXAsync();
+            else
+                ApplyHaX(false);
+        }
+    }
+
+    private async Task EnableHaXAsync()
+    {
+        // 확인 전에는 스위치를 원래대로 돌려 둬요 (취소하면 그대로 꺼진 상태)
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(IsHaX)));
+        var ok = await AskAsync("PKHaX 모드를 켤까요?",
+            "적법성 제한을 풀어 주는 모드예요. 게임에 없는 포켓몬·기술·아이템, 직접 입력한 실수치·특성·폼, 가방 개수 한도 초과를 그대로 저장해요.\n\n"
+            + "• 이렇게 만든 데이터는 게임이 멈추거나 세이브가 망가질 수 있어요.\n"
+            + "• 온라인(교환·배틀·홈)에 쓰면 이용 제한을 받을 수 있어요.\n"
+            + "• 꼭 세이브를 백업한 뒤 써 주세요. 적법성 표시는 계속 보여요.",
+            "알고 켤게요", danger: true);
+        if (ok) ApplyHaX(true);
+    }
+
+    private void ApplyHaX(bool value)
+    {
+        PKHeXRuntime.SetHaX(value);
+        Settings.HaX = value;
+        Settings.Save();
+        OnPropertyChanged(nameof(IsHaX));
+        if (Sav is { } sav)
+        {
+            PKHeXRuntime.OnSaveLoaded(sav);
+            Bag.Reload();
+            Encounters.OnSaveChanged();
+        }
+        Editor.OnHaXChanged();
+        Toast(value ? "PKHaX 모드를 켰어요. 저장 전에 백업을 꼭 확인해 주세요." : "PKHaX 모드를 껐어요. 일반 제한으로 돌아왔어요.", value);
     }
 
     // ───────── 알림(토스트) ─────────
