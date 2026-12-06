@@ -174,9 +174,13 @@
                 <TextBlock Text="민트 (능력 보정)" Classes="label" />
                 <c:PickerField Title="민트 성격" ItemsSource="{Binding NatureList}" SelectedItem="{Binding StatNature}" />
               </StackPanel>
-              <StackPanel IsVisible="{Binding HasAbility}">
+              <StackPanel IsVisible="{Binding ShowNormalAbility}">
                 <TextBlock Text="특성" Classes="label" />
                 <c:PickerField Title="특성" ItemsSource="{Binding AbilityList}" UseIndex="True" SelectedIndex="{Binding AbilityIndex}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding ShowFreeAbility}">
+                <TextBlock Text="특성 · 자유 선택 (HaX)" Classes="label hax" />
+                <c:PickerField Title="특성 (모든 특성)" ItemsSource="{Binding AllAbilityList}" SelectedItem="{Binding FreeAbility}" />
               </StackPanel>
               <StackPanel IsVisible="{Binding HasHeldItem}">
                 <TextBlock Text="지닌 물건" Classes="label" />
@@ -185,6 +189,10 @@
               <StackPanel IsVisible="{Binding HasForms}">
                 <TextBlock Text="폼" Classes="label" />
                 <c:PickerField Title="폼" ItemsSource="{Binding FormList}" UseIndex="True" SelectedIndex="{Binding Form}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding ShowFreeForm}">
+                <TextBlock Text="폼 번호 · 직접 입력 (HaX)" Classes="label hax" />
+                <c:NumberBox Value="{Binding FormNumber}" Minimum="0" Maximum="255" />
               </StackPanel>
               <StackPanel IsVisible="{Binding HasFormArgument}">
                 <TextBlock Text="폼 인수" Classes="label" />
@@ -254,7 +262,16 @@
                 <TextBlock Text="{Binding EVTotal, StringFormat='노력치 합 {0}'}" Classes="caption" HorizontalAlignment="Right" />
               </StackPanel>
             </Grid>
-            <Grid ColumnDefinitions="44,*,52,4,60,46">
+            <Border Classes="haxNote" IsVisible="{Binding ShowHackedStats}">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="실수치 직접 입력 (HaX)" FontWeight="SemiBold" />
+                  <TextBlock Text="켜면 실수치를 다시 계산하지 않아요. 박스에 넣으면 게임이 다시 계산하니, 그대로 남기려면 지닌 포켓몬(파티) 칸에 저장해 주세요." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding HackedStats}" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" Width="52" Margin="10,0,0,0" />
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="44,*,52,4,60,58">
               <TextBlock Text="능력" Classes="statHead" HorizontalAlignment="Left" />
               <TextBlock Grid.Column="1" Text="종족값" Classes="statHead" HorizontalAlignment="Left" />
               <TextBlock Grid.Column="2" Text="{Binding IVLabel}" Classes="statHead" />
@@ -264,7 +281,7 @@
             <ItemsControl ItemsSource="{Binding Stats}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:StatRowViewModel">
-                  <Grid ColumnDefinitions="44,*,52,4,60,46" Margin="0,3">
+                  <Grid ColumnDefinitions="44,*,52,4,60,58" Margin="0,3">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="1">
                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
                                  Foreground="{Binding NatureMod, Converter={x:Static c:NatureModBrushConverter.Instance}}" />
@@ -278,7 +295,10 @@
                     <c:NumberBox Grid.Column="2" Classes="compact" Value="{Binding IV}" />
                     <c:NumberBox Grid.Column="4" Classes="compact" Value="{Binding EV}" />
                     <TextBlock Grid.Column="5" Text="{Binding Total}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               IsVisible="{Binding !IsHacked}"
                                Foreground="{Binding NatureMod, Converter={x:Static c:NatureModBrushConverter.Instance}}" />
+                    <c:NumberBox Grid.Column="5" Classes="compact hax" Value="{Binding TotalEdit}" Minimum="0" Maximum="65535" Margin="6,0,0,0"
+                                 IsVisible="{Binding IsHacked}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

@@ -17,6 +17,9 @@ public sealed class AppSettings
     /// <summary>박스 칸에 부적법 표시(빨간 점)를 할지</summary>
     public bool ShowSlotLegality { get; set; } = true;
 
+    /// <summary>PKHaX 모드 (제한 해제). 켤 때마다 경고를 보여 줘요.</summary>
+    public bool HaX { get; set; }
+
     public static string DataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PKHeX.Mobile2");
 
     private static string PathName => Path.Combine(DataDir, "settings.json");

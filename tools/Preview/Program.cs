@@ -159,6 +159,13 @@ Dispatcher.UIThread.Post(async () =>
         await Shot("fold_longname", FW, FH, vm => { vm.Box.ShowParty = true; vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 1; vm.MarkDirty(); }, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_longname_home", FW, FH, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_gender", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 3); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.IsGenderless = true; }, useSav: gsav);
+        static void HaXOn(MainViewModel vm) { vm.IsHaX = true; vm.Confirm?.OkCommand.Execute(null); }
+        await Shot("fold_hax_confirm", FW, FH, vm => { vm.Navigate(Screen.Settings); vm.IsHaX = true; });
+        await Shot("fold_hax_settings", FW, FH, vm => { HaXOn(vm); vm.Navigate(Screen.Settings); vm.Toast("PKHaX 모드를 켰어요.", true); vm.ToastMessage = null; });
+        await Shot("fold_hax_basics", FW, FH, vm => { HaXOn(vm); vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); vm.Editor.Section = 0; });
+        await Shot("fold_hax_stats", FW, FH, vm => { HaXOn(vm); vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); vm.Editor.Section = 1; vm.Editor.HackedStats = true; vm.Editor.Stats.First().TotalEdit = 999; });
+        await Shot("s8u_hax_editor", TW, TH, vm => { HaXOn(vm); vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); vm.Editor.HackedStats = true; });
+        { var st = PKHeX.Mobile.Services.AppSettings.Load(); st.HaX = false; st.Save(); PKHeX.Mobile.Services.PKHeXRuntime.SetHaX(false); }
         await Shot("fold_box_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 4); }, ThemeVariant.Dark);
         await Shot("fold_editor_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); }, ThemeVariant.Dark);
         await Shot("fold_home_dark", FW, FH, theme: ThemeVariant.Dark);

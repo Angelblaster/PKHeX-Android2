@@ -150,6 +150,16 @@
     <Setter Property="Foreground" Value="{DynamicResource Ink2}" />
     <Setter Property="Margin" Value="2,0,0,5" />
   </Style>
+  <Style Selector="TextBlock.label.hax">
+    <Setter Property="Foreground" Value="{DynamicResource Bad}" />
+  </Style>
+  <!-- PKHaX 모드 안내 상자 -->
+  <Style Selector="Border.haxNote">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+  </Style>
   <Style Selector="TextBlock.caption">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource Ink2}" />
@@ -238,6 +248,12 @@
   </Style>
   <Style Selector="Border.badge.gold TextBlock, Border.badge.gold c|LineIcon">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Gold}" />
+  </Style>
+  <Style Selector="Border.badge.hax">
+    <Setter Property="Background" Value="{DynamicResource Bad}" />
+  </Style>
+  <Style Selector="Border.badge.hax TextBlock">
+    <Setter Property="TextElement.Foreground" Value="White" />
   </Style>
   <Style Selector="Border.badge.primary">
     <Setter Property="Background" Value="{DynamicResource PrimarySoft}" />

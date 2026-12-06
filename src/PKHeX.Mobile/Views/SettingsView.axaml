@@ -44,6 +44,25 @@
         </Border>
 
         <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconChip" Background="{DynamicResource BadSoft}"><c:LineIcon Data="{StaticResource IconBolt}" Foreground="{DynamicResource Bad}" /></Border>
+              <TextBlock Grid.Column="1" Text="고급" Classes="h3" Margin="10,0" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="PKHaX 모드" FontWeight="SemiBold" />
+                <TextBlock Text="PC판 PKHaX.exe 와 같은 제한 해제 모드예요. 모든 포켓몬·기술·아이템을 고를 수 있고, 실수치·특성·폼을 직접 넣을 수 있어요." Classes="caption" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding IsHaX}" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" Width="52" Margin="12,0,0,0" />
+            </Grid>
+            <Border Classes="haxNote" IsVisible="{Binding IsHaX}" Margin="0">
+              <TextBlock Classes="caption" Text="켜져 있어요. 만든 데이터는 게임 오류·세이브 손상을 일으킬 수 있고, 온라인에 쓰면 이용 제한을 받을 수 있어요. 적법성 표시는 그대로 참고용으로 보여요." />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
               <Image Source="avares://PKHeX.Mobile/Assets/Icon.png" Width="44" Height="44" />

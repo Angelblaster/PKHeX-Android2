@@ -109,11 +109,14 @@
                  IsVisible="{Binding ShowAppIcon}" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,4,0" ClipToBounds="True">
             <TextBlock Text="{Binding ScreenTitle}" Classes="h3" TextTrimming="CharacterEllipsis" />
-            <Grid ColumnDefinitions="Auto,*">
-              <Border Classes="badge accent" Padding="6,1" Margin="0,0,6,0" IsVisible="{Binding IsDirty}">
+            <Grid ColumnDefinitions="Auto,Auto,*">
+              <Border Classes="badge hax" Padding="6,1" Margin="0,0,6,0" IsVisible="{Binding IsHaX}" ToolTip.Tip="PKHaX 모드 (제한 해제)">
+                <TextBlock Text="HaX" FontSize="10.5" />
+              </Border>
+              <Border Grid.Column="1" Classes="badge accent" Padding="6,1" Margin="0,0,6,0" IsVisible="{Binding IsDirty}">
                 <TextBlock Text="저장 안 됨" FontSize="10.5" />
               </Border>
-              <TextBlock Grid.Column="1" Text="{Binding TopSubtitle}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding TopSubtitle}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </Grid>
           </StackPanel>
           <!-- 넓은 화면: 글자 버튼 -->

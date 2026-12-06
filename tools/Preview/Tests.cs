@@ -16,6 +16,7 @@ using PKHeX.Mobile.ViewModels;
 ///   GIFTTEST=1 게임별 이상한 소포 전체 생성 → 적법성 / '적법만 보기' 일치
 ///   ENCTEST=1  게임별 만남 검색 → 생성 → 적법성 / 불일치
 ///   BOXTEST=1  박스 편집 위치(원래 칸에 저장)·옮기기·빈 칸 넣기
+///   HAXTEST=1  PKHaX 모드: 확인 창(취소/켜기), 전체 목록, 특성·폼 자유 입력, 실수치 직접 입력 → 파티 저장 유지, 가방 한도
 ///   GENDERTEST=1 불가능한 성별 고르기·종 바꾸기·PID/이로치 다시 뽑기가 멈추지 않는지 (예전엔 무한 반복 → 앱 멈춤)
 /// </summary>
 public static class Tests
@@ -40,6 +41,7 @@ public static class Tests
         if (On("ENCTEST")) { await EncTest(); return true; }
         if (On("BOXTEST")) { await BoxTest(); return true; }
         if (On("GENDERTEST")) { await GenderTest(); return true; }
+        if (On("HAXTEST")) { await HaXTest(); return true; }
         return false;
     }
 
@@ -179,6 +181,83 @@ public static class Tests
         Run("9세대 코일 안내", () => ed.GenderHint == "성별이 없는 포켓몬" && !ed.CanBeMale && ed.CanBeGenderless, () => ed.GenderHint);
 
         Console.WriteLine(fail == 0 ? "GENDERTEST 모두 통과" : $"GENDERTEST 실패 {fail}개");
+    }
+
+    private static async Task HaXTest()
+    {
+        var vm = await NewVm();
+        int fail = 0;
+        void Check(string name, bool ok, string detail = "")
+        {
+            if (!ok) fail++;
+            Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {name}{(detail.Length > 0 ? " — " + detail : "")}");
+        }
+        async Task Pump() { for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); } }
+
+        if (vm.IsHaX) { vm.IsHaX = false; await Pump(); }
+        var sl = BlankSaveFile.Get(GameVersion.SL, "ANGEL", LanguageID.Korean);
+        vm.SetSave(sl, null, "sl");
+        var ed = vm.Editor;
+        int normalSpecies = ed.SpeciesList.Count, normalMoves = ed.MoveList.Count, normalItems = ed.ItemList.Count;
+
+        // 1) 켜기 → 확인 창 → 취소하면 그대로 꺼짐
+        vm.IsHaX = true; await Pump();
+        Check("켜면 확인 창", vm.Confirm is not null && vm.Confirm.IsDanger, vm.Confirm?.Title ?? "(없음)");
+        vm.Confirm?.CancelCommand.Execute(null); await Pump();
+        Check("취소 → 꺼진 그대로", !vm.IsHaX && !PKHeXRuntime.HaX);
+
+        // 2) 확인 → 켜짐, 목록 확장
+        vm.IsHaX = true; await Pump();
+        vm.Confirm?.OkCommand.Execute(null); await Pump();
+        Check("확인 → 켜짐", vm.IsHaX && vm.Settings.HaX && EntityConverter.AllowIncompatibleConversion == EntityCompatibilitySetting.AllowIncompatibleAll);
+        Check("종 목록 확장", ed.SpeciesList.Count > normalSpecies, $"{normalSpecies} → {ed.SpeciesList.Count}");
+        Check("기술 목록 확장", ed.MoveList.Count > normalMoves, $"{normalMoves} → {ed.MoveList.Count}");
+        Check("아이템 목록 확장", ed.ItemList.Count >= normalItems, $"{normalItems} → {ed.ItemList.Count}");
+
+        // 3) 특성·폼 자유 입력
+        var chomp = sl.GetLegalFromSet(new ShowdownSet("Garchomp\n- Earthquake")).Created;
+        ed.Load(chomp);
+        Check("특성 자유 선택 보임", ed.ShowFreeAbility && !ed.ShowNormalAbility);
+        var levitate = ed.AllAbilityList.First(a => a.Value == (int)Ability.Levitate);
+        ed.FreeAbility = levitate;
+        Check("한카리아스 특성 = 부유", ed.Entity.Ability == (int)Ability.Levitate, $"ability={ed.Entity.Ability}");
+        Check("폼 번호 입력 보임", ed.ShowFreeForm);
+        ed.FormNumber = 3;
+        Check("폼 번호 3", ed.Entity.Form == 3, $"form={ed.Entity.Form}");
+        ed.FormNumber = 0;
+
+        // 4) 실수치 직접 입력 → 지닌 포켓몬(파티) 저장 후에도 유지
+        Check("실수치 스위치 보임", ed.ShowHackedStats && !ed.HackedStats);
+        ed.HackedStats = true;
+        var hp = ed.Stats.First(r => r.Name == "HP");
+        var spe = ed.Stats.First(r => r.Name == "스피드");
+        hp.TotalEdit = 999; spe.TotalEdit = 1234;
+        ed.Stats.First(r => r.Name == "공격").IV = 0; // 다른 값을 바꿔도 다시 계산하지 않아야
+        Check("직접 넣은 실수치 유지", ed.Entity.Stat_HPMax == 999 && ed.Entity.Stat_SPE == 1234 && hp.Total == 999, $"HP={ed.Entity.Stat_HPMax}, 스피드={ed.Entity.Stat_SPE}");
+        var exp = ed.Export();
+        Check("내보낸 데이터도 유지", exp.Stat_HPMax == 999 && exp.Stat_SPE == 1234 && exp.Stat_HPCurrent == 999);
+        sl.SetPartySlotAtIndex(exp, 0);
+        var back = sl.GetPartySlotAtIndex(0);
+        Check("파티 칸 저장 후 유지", back.Stat_HPMax == 999 && back.Stat_SPE == 1234, $"HP={back.Stat_HPMax}, 스피드={back.Stat_SPE}");
+        ed.Load(back);
+        Check("다시 불러오면 자동으로 직접 입력 켜짐", ed.HackedStats);
+        ed.HackedStats = false;
+        Check("끄면 원래 공식으로 다시 계산", ed.Entity.Stat_HPMax != 999, $"HP={ed.Entity.Stat_HPMax}");
+
+        // 5) 가방: 아무 아이템이나 · 개수 한도
+        var bag = vm.Bag;
+        var pouch = bag.Pouches.First();
+        Check("가방: 주머니에 모든 아이템 후보", pouch.Choices.Count > 1000, $"{pouch.Choices.Count}개");
+        Check("가방: 개수 한도 65535", pouch.CountLimit == 65535 && pouch.PouchMax == 65535, $"{pouch.CountLimit}/{pouch.PouchMax}");
+
+        // 6) 끄기 → 원래대로
+        vm.IsHaX = false; await Pump();
+        Check("끄기 → 원래 목록", !vm.IsHaX && ed.SpeciesList.Count == normalSpecies && EntityConverter.AllowIncompatibleConversion == EntityCompatibilitySetting.DisallowIncompatible,
+            $"종 {ed.SpeciesList.Count}");
+        Check("끄면 특성·폼·실수치 입력 숨김", !ed.ShowFreeAbility && !ed.ShowFreeForm && !ed.ShowHackedStats && !ed.HackedStats);
+        Check("가방 한도 복귀", vm.Bag.Pouches.First().CountLimit == 999);
+
+        Console.WriteLine(fail == 0 ? "HAXTEST 모두 통과" : $"HAXTEST 실패 {fail}개");
     }
 
     private static async Task DexEditTest()
