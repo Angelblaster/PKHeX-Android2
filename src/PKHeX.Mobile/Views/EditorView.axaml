@@ -22,6 +22,9 @@
       <Setter Property="Foreground" Value="{DynamicResource Ink3}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
+    <Style Selector="RadioButton.impossible">
+      <Setter Property="Opacity" Value="0.3" />
+    </Style>
     <Style Selector="Button.mark">
       <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="40" />
@@ -210,17 +213,18 @@
                 <TextBlock Text="성별" Classes="label" />
                 <Border Classes="seg" IsEnabled="{Binding CanChangeGender}">
                   <Grid ColumnDefinitions="*,*,*">
-                    <RadioButton Classes="seg" GroupName="gender" IsChecked="{Binding IsMale}" ToolTip.Tip="수컷">
+                    <RadioButton Classes="seg" Classes.impossible="{Binding !CanBeMale}" GroupName="gender" IsChecked="{Binding IsMale}" ToolTip.Tip="수컷">
                       <c:LineIcon Data="{StaticResource IconMale}" Foreground="{DynamicResource Sky}" />
                     </RadioButton>
-                    <RadioButton Grid.Column="1" Classes="seg" GroupName="gender" IsChecked="{Binding IsFemale}" ToolTip.Tip="암컷">
+                    <RadioButton Grid.Column="1" Classes="seg" Classes.impossible="{Binding !CanBeFemale}" GroupName="gender" IsChecked="{Binding IsFemale}" ToolTip.Tip="암컷">
                       <c:LineIcon Data="{StaticResource IconFemale}" Foreground="{DynamicResource Accent}" />
                     </RadioButton>
-                    <RadioButton Grid.Column="2" Classes="seg" GroupName="gender" IsChecked="{Binding IsGenderless}" ToolTip.Tip="성별 없음">
+                    <RadioButton Grid.Column="2" Classes="seg" Classes.impossible="{Binding !CanBeGenderless}" GroupName="gender" IsChecked="{Binding IsGenderless}" ToolTip.Tip="성별 없음">
                       <c:LineIcon Data="{StaticResource IconGenderless}" />
                     </RadioButton>
                   </Grid>
                 </Border>
+                <TextBlock Text="{Binding GenderHint}" Classes="caption" Margin="2,5,0,0" />
               </StackPanel>
               <StackPanel>
                 <TextBlock Text="경험치" Classes="label" />

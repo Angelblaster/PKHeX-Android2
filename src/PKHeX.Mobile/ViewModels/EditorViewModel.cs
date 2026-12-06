@@ -266,6 +266,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsFemale));
         OnPropertyChanged(nameof(IsGenderless));
         OnPropertyChanged(nameof(CanChangeGender));
+        OnPropertyChanged(nameof(CanBeMale));
+        OnPropertyChanged(nameof(CanBeFemale));
+        OnPropertyChanged(nameof(CanBeGenderless));
+        OnPropertyChanged(nameof(GenderHint));
         OnPropertyChanged(nameof(EVTotal));
         OnPropertyChanged(nameof(IVTotal));
         OnPropertyChanged(nameof(HiddenPower));
@@ -341,7 +345,7 @@ public sealed partial class EditorViewModel : ViewModelBase
                 _pk.Form = 0;
             if (!_pk.IsNicknamed)
                 _pk.ClearNickname();
-            _pk.SetSaneGender(_pk.Gender);
+            NormalizeGender();
             _pk.RefreshAbility(Math.Clamp(_pk.AbilityNumber >> 1, 0, 2));
             OnPropertyChanged(string.Empty);
             foreach (var m in Moves) m.Refresh();
@@ -558,11 +562,126 @@ public sealed partial class EditorViewModel : ViewModelBase
     public bool IsGenderless { get => _pk.Gender == 2; set { if (value) SetGender(2); } }
     public bool CanChangeGender => _pk.PersonalInfo.IsDualGender;
 
+    /// <summary>이 포켓몬(종·폼)이 가질 수 있는 성별인지 (0 수컷, 1 암컷, 2 성별 없음)</summary>
+    public static bool IsGenderPossible(IGenderDetail pi, byte g)
+        => pi.Genderless ? g == 2 : pi.OnlyMale ? g == 0 : pi.OnlyFemale ? g == 1 : g is 0 or 1;
+
+    public bool CanBeMale => IsGenderPossible(_pk.PersonalInfo, 0);
+    public bool CanBeFemale => IsGenderPossible(_pk.PersonalInfo, 1);
+    public bool CanBeGenderless => IsGenderPossible(_pk.PersonalInfo, 2);
+
+    /// <summary>성별 비율 안내 (예: 수컷 87.5% · 암컷 12.5%)</summary>
+    public string GenderHint
+    {
+        get
+        {
+            if (_pk.Species == 0) return "";
+            var pi = _pk.PersonalInfo;
+            if (pi.Genderless) return "성별이 없는 포켓몬";
+            if (pi.OnlyMale) return "수컷만 있는 포켓몬";
+            if (pi.OnlyFemale) return "암컷만 있는 포켓몬";
+            double female = pi.Gender switch
+            {
+                0x1F => 12.5,
+                0x3F => 25,
+                0x7F => 50,
+                0xBF => 75,
+                0xE1 => 87.5,
+                _ => Math.Round(pi.Gender / 256.0 * 100, 1),
+            };
+            return $"수컷 {100 - female:0.#}% · 암컷 {female:0.#}%";
+        }
+    }
+
     private void SetGender(byte g)
     {
-        if (_loading || _pk.Gender == g || !CanChangeGender) return;
+        if (_loading || _pk.Gender == g) return;
+        if (!IsGenderPossible(_pk.PersonalInfo, g))
+        {
+            // PKHeX 는 원하는 성별이 나올 때까지 개체값/PID 를 계속 다시 뽑아서,
+            // 불가능한 성별(예: 메가니움을 '성별 없음')을 고르면 끝나지 않아 앱이 멈췄어요 → 미리 막고 알려 줘요.
+            _main.Toast(GenderRefusal(g), true);
+            RevertGenderButtons();
+            return;
+        }
+        if (!CanChangeGender || !TryApplyGender(g))
+        {
+            RevertGenderButtons();
+            return;
+        }
+        Touch(nameof(GenderHint));
+    }
+
+    private string GenderRefusal(byte g)
+    {
+        var pi = _pk.PersonalInfo;
+        var name = SpeciesName;
+        var topic = Josa(name, "은", "는");
+        if (pi.Genderless) return $"{topic} 성별이 없는 포켓몬이라 수컷·암컷으로 바꿀 수 없어요.";
+        if (pi.OnlyMale) return $"{topic} 수컷만 있는 포켓몬이에요.";
+        if (pi.OnlyFemale) return $"{topic} 암컷만 있는 포켓몬이에요.";
+        return $"{topic} 수컷·암컷이 있는 포켓몬이라 '성별 없음'으로 바꿀 수 없어요.";
+    }
+
+    /// <summary>받침에 따라 조사 고르기 (메가니움은 / 피카츄는)</summary>
+    private static string Josa(string word, string withFinal, string withoutFinal)
+    {
+        if (string.IsNullOrEmpty(word)) return withoutFinal;
+        var c = word[^1];
+        bool hasFinal = c is >= '\uAC00' and <= '\uD7A3' && (c - 0xAC00) % 28 != 0;
+        return word + (hasFinal ? withFinal : withoutFinal);
+    }
+
+    /// <summary>거부했을 때 성별 버튼을 원래 상태로 (바인딩 중이라 한 박자 뒤에)</summary>
+    private void RevertGenderButtons() => Dispatcher.UIThread.Post(() =>
+    {
+        OnPropertyChanged(nameof(IsMale));
+        OnPropertyChanged(nameof(IsFemale));
+        OnPropertyChanged(nameof(IsGenderless));
+    });
+
+    /// <summary>
+    /// 가능한 성별로 바꾸기. 1~2세대는 공격 개체값이 성별을 정해서 15부터 내려가며 찾고(이로치 여부는 되도록 유지),
+    /// 3세대 이후는 PKHeX 규칙대로(3~5세대 출신은 PID 다시 뽑기 — 가능한 성별만 오므로 금방 끝나요).
+    /// </summary>
+    private bool TryApplyGender(byte g)
+    {
+        if (!IsGenderPossible(_pk.PersonalInfo, g))
+            return false;
+        if (_pk.Gender == g)
+            return true;
+        if (_pk.Format <= 2)
+        {
+            int oldAtk = _pk.IV_ATK, fallback = -1;
+            bool wasShiny = _pk.IsShiny;
+            for (int atk = 15; atk >= 0; atk--)
+            {
+                _pk.IV_ATK = atk;
+                if (_pk.Gender != g) continue;
+                if (_pk.IsShiny == wasShiny) return true;
+                if (fallback < 0) fallback = atk;
+            }
+            _pk.IV_ATK = fallback >= 0 ? fallback : oldAtk;
+            return fallback >= 0;
+        }
         _pk.SetSaneGender(g);
-        Touch();
+        return _pk.Gender == g;
+    }
+
+    /// <summary>
+    /// 지금 성별이 이 종에게 불가능한 값이면(종을 바꿨거나 부적법 파일) 먼저 가능한 성별로 맞춰요.
+    /// PID 를 다시 뽑는 작업(PID·이로치)이 지금 성별을 기준으로 뽑아서, 이걸 안 하면 끝나지 않을 수 있어요.
+    /// </summary>
+    private void NormalizeGender()
+    {
+        var pi = _pk.PersonalInfo;
+        if (_pk.Species == 0 || IsGenderPossible(pi, _pk.Gender)) return;
+        var g = _pk.GetSaneGender();
+        if (!IsGenderPossible(pi, g))
+            g = pi.Genderless ? (byte)2 : pi.OnlyFemale ? (byte)1 : (byte)0;
+        TryApplyGender(g);
+        if (_pk.Gender != g && _pk.Format >= 4)
+            _pk.Gender = g;
     }
 
     // PID / 이로치
@@ -601,6 +720,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleShiny()
     {
+        NormalizeGender();
         _pk.SetIsShiny(!_pk.IsShiny);
         Touch();
     }
@@ -636,6 +756,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void RandomizePID()
     {
+        NormalizeGender();
         _pk.SetPIDGender(_pk.Gender);
         Touch();
     }

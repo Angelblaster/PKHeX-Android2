@@ -16,6 +16,7 @@ using PKHeX.Mobile.ViewModels;
 ///   GIFTTEST=1 게임별 이상한 소포 전체 생성 → 적법성 / '적법만 보기' 일치
 ///   ENCTEST=1  게임별 만남 검색 → 생성 → 적법성 / 불일치
 ///   BOXTEST=1  박스 편집 위치(원래 칸에 저장)·옮기기·빈 칸 넣기
+///   GENDERTEST=1 불가능한 성별 고르기·종 바꾸기·PID/이로치 다시 뽑기가 멈추지 않는지 (예전엔 무한 반복 → 앱 멈춤)
 /// </summary>
 public static class Tests
 {
@@ -38,6 +39,7 @@ public static class Tests
         if (On("GIFTTEST")) { await GiftTest(); return true; }
         if (On("ENCTEST")) { await EncTest(); return true; }
         if (On("BOXTEST")) { await BoxTest(); return true; }
+        if (On("GENDERTEST")) { await GenderTest(); return true; }
         return false;
     }
 
@@ -112,6 +114,71 @@ public static class Tests
         box.TapCommand.Execute(box.Slots[1]);
         box.StepCommand.Execute(1);
         Console.WriteLine($"다음 포켓몬: '{box.OriginLabel}' 편집기 {vm.Editor.SpeciesName}");
+    }
+
+    private static async Task GenderTest()
+    {
+        var vm = await NewVm();
+        int fail = 0;
+        // 한 가지씩, 10초 안에 안 끝나면 '멈춤'
+        bool Run(string name, Func<bool> act, Func<string> detail)
+        {
+            bool ok = false, done;
+            var t = Task.Run(() => { ok = act(); });
+            done = t.Wait(TimeSpan.FromSeconds(10));
+            var pass = done && ok;
+            if (!pass) fail++;
+            Console.WriteLine($"{(pass ? "OK  " : "FAIL")} {name}{(done ? "" : " — 멈춤(10초 초과)")} — {detail()}");
+            if (!done) { Console.WriteLine("멈춤이 있어서 여기서 끝내요."); Environment.Exit(1); }
+            return pass;
+        }
+        PKM Make(SaveFile s, string set) => s.GetLegalFromSet(new ShowdownSet(set)).Created;
+
+        // 2세대 (금): 메가니움 = 수컷 87.5% (공격 개체값으로 성별)
+        var gd = BlankSaveFile.Get(GameVersion.GD, "ANGEL", LanguageID.Korean);
+        vm.SetSave(gd, null, "gold");
+        var ed = vm.Editor;
+        var mega = Make(gd, "Meganium\n- Tackle");
+        ed.Load(mega);
+        var before = ed.Entity.Gender;
+        Run("2세대 메가니움 → 성별 없음 (거부)", () => { ed.IsGenderless = true; return ed.Entity.Gender == before; }, () => $"gender={ed.Entity.Gender}, 알림='{vm.ToastMessage}'");
+        Run("2세대 메가니움 → 암컷", () => { ed.IsFemale = true; return ed.Entity.Gender == 1; }, () => $"gender={ed.Entity.Gender}, 공격DV={ed.Entity.IV_ATK}");
+        Run("2세대 메가니움 → 수컷", () => { ed.IsMale = true; return ed.Entity.Gender == 0; }, () => $"gender={ed.Entity.Gender}, 공격DV={ed.Entity.IV_ATK}");
+        Run("2세대 성별 비율 안내", () => ed.GenderHint.Contains("12.5"), () => ed.GenderHint);
+
+        // 4세대 (하트골드): PID 로 성별 + 성별을 따로 저장
+        var hg = BlankSaveFile.Get(GameVersion.HG, "ANGEL", LanguageID.Korean);
+        vm.SetSave(hg, null, "hg");
+        ed.Load(Make(hg, "Pikachu\n- Thunder Shock"));
+        Run("4세대 피카츄 → 성별 없음 (거부)", () => { var g = ed.Entity.Gender; ed.IsGenderless = true; return ed.Entity.Gender == g; }, () => $"gender={ed.Entity.Gender}");
+        Run("4세대 피카츄 → 반대 성별", () => { var target = (byte)(ed.Entity.Gender ^ 1); if (target == 0) ed.IsMale = true; else ed.IsFemale = true; return ed.Entity.Gender == target; }, () => $"gender={ed.Entity.Gender}");
+        ed.Load(Make(hg, "Magnemite\n- Tackle"));
+        Run("4세대 코일(성별 없음) → 피카츄로 종 바꾸기", () => { ed.Species = ed.SpeciesList.First(x => x.Value == 25); return ed.Entity.Species == 25 && ed.Entity.Gender is 0 or 1; }, () => $"species={ed.Entity.Species}, gender={ed.Entity.Gender}");
+        ed.Load(Make(hg, "Pikachu\n- Thunder Shock"));
+        Run("4세대 피카츄 → 럭키(암컷만)로 종 바꾸기", () => { ed.Species = ed.SpeciesList.First(x => x.Value == 113); return ed.Entity.Gender == 1; }, () => $"gender={ed.Entity.Gender}");
+
+        // 5세대 (블랙2): 성별이 깨진(불가능한) 파일 → PID·이로치 다시 뽑기
+        var b2 = BlankSaveFile.Get(GameVersion.B2, "ANGEL", LanguageID.Korean);
+        vm.SetSave(b2, null, "b2");
+        var broken = Make(b2, "Eevee\n- Tackle");
+        broken.Gender = 2; // 이브이인데 '성별 없음' (부적법 파일 흉내)
+        ed.Load(broken);
+        Run("5세대 깨진 성별 → PID 다시 뽑기", () => { ed.RandomizePIDCommand.Execute(null); return ed.Entity.Gender is 0 or 1; }, () => $"gender={ed.Entity.Gender}");
+        var broken2 = Make(b2, "Eevee\n- Tackle");
+        broken2.Gender = 2;
+        ed.Load(broken2);
+        Run("5세대 깨진 성별 → 이로치 켜기", () => { ed.ToggleShinyCommand.Execute(null); return ed.Entity.IsShiny; }, () => $"shiny={ed.Entity.IsShiny}, gender={ed.Entity.Gender}");
+
+        // 9세대 (스칼렛): 성별이 그냥 값 → 예전엔 '성별 없음'이 그대로 들어가 부적법
+        var sl = BlankSaveFile.Get(GameVersion.SL, "ANGEL", LanguageID.Korean);
+        vm.SetSave(sl, null, "sl");
+        ed.Load(Make(sl, "Garchomp\n- Earthquake"));
+        Run("9세대 한카리아스 → 성별 없음 (거부)", () => { var g = ed.Entity.Gender; ed.IsGenderless = true; return ed.Entity.Gender == g; }, () => $"gender={ed.Entity.Gender}");
+        ed.Load(Make(sl, "Magnemite\n- Tackle"));
+        Run("9세대 코일 → 수컷 (거부)", () => { ed.IsMale = true; return ed.Entity.Gender == 2; }, () => $"gender={ed.Entity.Gender}, 알림='{vm.ToastMessage}'");
+        Run("9세대 코일 안내", () => ed.GenderHint == "성별이 없는 포켓몬" && !ed.CanBeMale && ed.CanBeGenderless, () => ed.GenderHint);
+
+        Console.WriteLine(fail == 0 ? "GENDERTEST 모두 통과" : $"GENDERTEST 실패 {fail}개");
     }
 
     private static async Task DexEditTest()

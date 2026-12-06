@@ -158,6 +158,7 @@ Dispatcher.UIThread.Post(async () =>
         await Shot("fold_confirm", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 1); _ = vm.Box.DeleteSelectedCommand.ExecuteAsync(null); });
         await Shot("fold_longname", FW, FH, vm => { vm.Box.ShowParty = true; vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 1; vm.MarkDirty(); }, useSav: gsavFile, fileName: LongGoldName);
         await Shot("fold_longname_home", FW, FH, useSav: gsavFile, fileName: LongGoldName);
+        await Shot("fold_gender", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 3); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.IsGenderless = true; }, useSav: gsav);
         await Shot("fold_box_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 4); }, ThemeVariant.Dark);
         await Shot("fold_editor_dark", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 1); vm.ShowEditor(); }, ThemeVariant.Dark);
         await Shot("fold_home_dark", FW, FH, theme: ThemeVariant.Dark);

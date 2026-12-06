@@ -66,6 +66,7 @@ dotnet publish src/PKHeX.Mobile.Android -c Release -f net10.0-android
 dotnet run -c Release --project tools/Preview -- shots      # 폴드2 커버 / 탭 S8 울트라 크기 스크린샷 (shots/*.png)
 ONLY=fold_box,s8u_land dotnet run -c Release --project tools/Preview -- shots
 BOXTEST=1  dotnet run -c Release --project tools/Preview    # 편집 위치 저장 · 옮기기 · 빈 칸 넣기
+GENDERTEST=1 dotnet run -c Release --project tools/Preview  # 불가능한 성별·종 바꾸기·PID/이로치 다시 뽑기가 멈추지 않는지
 DEXTEST=1  dotnet run -c Release --project tools/Preview    # 게임별 살아있는 도감 적법성
 BAGTEST=1  dotnet run -c Release --project tools/Preview    # 가방 편집 → 세이브 반영 왕복
 DEXEDIT=1  dotnet run -c Release --project tools/Preview    # 도감 완성/지우기/종별 편집

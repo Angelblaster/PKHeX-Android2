@@ -235,18 +235,25 @@
     <!-- ───── 알림 ───── -->
     <Border IsVisible="{Binding ToastMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
             VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,0,16,78" MaxWidth="560"
-            Background="{DynamicResource ToastBg}" CornerRadius="16" Padding="16,12" BoxShadow="0 6 24 0 #33000000"
-            Classes.error="{Binding ToastIsError}">
+            CornerRadius="16" Padding="16,12" BoxShadow="0 6 24 0 #33000000"
+            Classes="toast" Classes.error="{Binding ToastIsError}">
       <Border.Styles>
-        <Style Selector="Border.error">
+        <!-- 색은 스타일로만 (직접 지정하면 오류 색이 안 먹어요) -->
+        <Style Selector="Border.toast">
+          <Setter Property="Background" Value="{DynamicResource ToastBg}" />
+        </Style>
+        <Style Selector="Border.toast TextBlock">
+          <Setter Property="Foreground" Value="{DynamicResource ToastInk}" />
+        </Style>
+        <Style Selector="Border.toast.error">
           <Setter Property="Background" Value="{DynamicResource Bad}" />
         </Style>
-        <Style Selector="Border.error TextBlock">
+        <Style Selector="Border.toast.error TextBlock">
           <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
       </Border.Styles>
       <Button Classes="plain" Command="{Binding DismissToastCommand}">
-        <TextBlock Text="{Binding ToastMessage}" Foreground="{DynamicResource ToastInk}" TextWrapping="Wrap" FontSize="13.5" />
+        <TextBlock Text="{Binding ToastMessage}" TextWrapping="Wrap" FontSize="13.5" />
       </Button>
     </Border>
 
