@@ -802,8 +802,46 @@ public sealed partial class EditorViewModel : ViewModelBase
     private void ToggleShiny()
     {
         NormalizeGender();
+        if (_pk is GBPKM gb)
+        {
+            // 1~2세대: 이로치·성별이 PID 가 아니라 개체값(DV)으로 정해져요.
+            // PKHeX 의 '이로치 끄기'는 PID 를 다시 뽑는 방식이라 이 세대에선 끝없이 반복돼 앱이 멈췄어요.
+            if (_pk.IsShiny) SetGBUnshiny(gb);
+            else if (!SetGBShiny(gb)) return;
+            Touch();
+            return;
+        }
         _pk.SetIsShiny(!_pk.IsShiny);
         Touch();
+    }
+
+    // 2세대 이로치 조건: 방어·스피드·특수 DV 10, 공격 DV 2·3·6·7·10·11·14·15
+    private static readonly int[] GBShinyAttack = [2, 3, 6, 7, 10, 11, 14, 15];
+
+    /// <summary>성별을 지키면서 이로치로 (공격 DV 가 성별을 정하니 성별이 바뀌지 않는 값 중 지금 값에 가장 가까운 것)</summary>
+    private bool SetGBShiny(GBPKM gb)
+    {
+        var gender = _pk.Gender;
+        int atk = gb.IV_ATK, def = gb.IV_DEF, spe = gb.IV_SPE, spc = gb.IV_SPC;
+        foreach (var a in GBShinyAttack.OrderBy(v => Math.Abs(v - atk)).ThenByDescending(v => v))
+        {
+            gb.IV_ATK = a; gb.IV_DEF = 10; gb.IV_SPE = 10; gb.IV_SPC = 10;
+            if (_pk.Gender == gender && _pk.IsShiny)
+                return true;
+        }
+        gb.IV_ATK = atk; gb.IV_DEF = def; gb.IV_SPE = spe; gb.IV_SPC = spc;
+        var who = gender == 1 ? SpeciesName + " 암컷" : SpeciesName;
+        _main.Toast($"{Josa(who, "은", "는")} 이 세대에서 이로치가 될 수 없어요. (성별을 정하는 공격 개체값과 이로치 조건이 겹치지 않아요)", true);
+        return false;
+    }
+
+    /// <summary>이로치 해제: 성별과 상관없는 방어 DV 만 바꿔요 (공격 DV·성별 그대로)</summary>
+    private void SetGBUnshiny(GBPKM gb)
+    {
+        var rnd = Util.Rand;
+        int v;
+        do v = rnd.Next(16); while (v == 10);
+        gb.IV_DEF = v;
     }
 
     /// <summary>
@@ -837,6 +875,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void RandomizePID()
     {
+        if (_pk.Format <= 2) return; // 1~2세대엔 PID 가 없어요 (SetPIDGender 가 끝없이 반복)
         NormalizeGender();
         _pk.SetPIDGender(_pk.Gender);
         Touch();
