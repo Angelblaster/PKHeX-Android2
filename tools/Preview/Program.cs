@@ -161,6 +161,11 @@ Dispatcher.UIThread.Post(async () =>
         await Shot("fold_gender", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 3); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.IsGenderless = true; }, useSav: gsav);
         var xsav = BlankSaveFile.Get(GameVersion.X, "Angel", LanguageID.English);
         { var px = xsav.GetLegalFromSet(new ShowdownSet("Pikachu\n- Thunderbolt")).Created; px.SetNickname("Pika\uE094\uE08E"); xsav.SetBoxSlotAtIndex(px, 0, 0); }
+        var jsav = BlankSaveFile.Get(GameVersion.AS, "앤젤", LanguageID.Korean);
+        { var pj = jsav.GetLegalFromSet(new ShowdownSet("Arceus\n- Judgment")).Created; pj.Language = (int)LanguageID.Japanese; pj.OriginalTrainerName = "えいが"; pj.ClearNickname(); jsav.SetBoxSlotAtIndex(pj, 0, 0); }
+        await Shot("fold_jp_lang", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.ShowPicker(new PickerViewModel("언어", vm.Editor.LanguageList, vm.Editor.Language, -1, _ => { })); }, useSav: jsav, fileName: "main");
+        await Shot("fold_jp_ot", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 0; }, useSav: jsav, fileName: "main");
+        await Shot("fold_jp_trash", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.OpenTrashEditorCommand.Execute("OriginalTrainer"); }, useSav: jsav, fileName: "main");
         void OpenTrash(MainViewModel vm) { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 0; vm.Editor.OpenTrashEditorCommand.Execute("Nickname"); }
         await Shot("fold_omega", FW, FH, vm => { vm.Navigate(Screen.Box); Pick(vm, 0); vm.ShowEditor(); vm.Editor.Section = 0; }, useSav: xsav, fileName: "Pokemon X.sav");
         await Shot("fold_trash", FW, FH, OpenTrash, useSav: xsav, fileName: "Pokemon X.sav");
