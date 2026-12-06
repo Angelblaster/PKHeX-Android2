@@ -148,6 +148,20 @@ public static class Tests
         Run("2세대 메가니움 → 수컷", () => { ed.IsMale = true; return ed.Entity.Gender == 0; }, () => $"gender={ed.Entity.Gender}, 공격DV={ed.Entity.IV_ATK}");
         Run("2세대 성별 비율 안내", () => ed.GenderHint.Contains("12.5"), () => ed.GenderHint);
 
+        // 2세대 이로치 켜기/끄기 (예전엔 이로치 상태에서 다시 누르면 PID 다시 뽑기가 끝없이 반복 → 멈춤)
+        ed.Load(Make(gd, "Sentret\n- Tackle"));
+        for (int i = 0; i < 4; i++)
+        {
+            var g0 = ed.Entity.Gender; var want = !ed.Entity.IsShiny;
+            Run($"2세대 꼬리선 이로치 {(want ? "켜기" : "끄기")} #{i + 1}", () => { ed.ToggleShinyCommand.Execute(null); return ed.Entity.IsShiny == want && ed.Entity.Gender == g0; },
+                () => $"shiny={ed.Entity.IsShiny}, gender {g0}→{ed.Entity.Gender}, DV {ed.Entity.IV_ATK}/{ed.Entity.IV_DEF}/{ed.Entity.IV_SPE}/{ed.Entity.IV_SPA}");
+        }
+        ed.Load(Make(gd, "Sentret\n- Tackle")); ed.IsFemale = true;
+        Run("2세대 꼬리선 암컷 → 이로치 (암컷 유지)", () => { ed.ToggleShinyCommand.Execute(null); return ed.Entity.IsShiny && ed.Entity.Gender == 1; }, () => $"shiny={ed.Entity.IsShiny}, gender={ed.Entity.Gender}");
+        ed.Load(Make(gd, "Meganium\n- Tackle")); ed.IsFemale = true;
+        Run("2세대 메가니움 암컷 → 이로치 (불가, 거부)", () => { ed.ToggleShinyCommand.Execute(null); return !ed.Entity.IsShiny && ed.Entity.Gender == 1; }, () => $"shiny={ed.Entity.IsShiny}, 알림='{vm.ToastMessage}'");
+        Run("2세대 PID 다시 뽑기 (아무 일 없음)", () => { ed.RandomizePIDCommand.Execute(null); return true; }, () => "");
+
         // 4세대 (하트골드): PID 로 성별 + 성별을 따로 저장
         var hg = BlankSaveFile.Get(GameVersion.HG, "ANGEL", LanguageID.Korean);
         vm.SetSave(hg, null, "hg");
